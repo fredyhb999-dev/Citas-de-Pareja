@@ -1185,7 +1185,10 @@ async function marcarCumplida(reto, id){
     avisarTelegram(msg, APP_URL + "Retos/?reto=" + id);
   }catch(e){
     console.error(e);
-    aviso("Error al dar el punto. Revisa tu conexión.");
+    // TEMPORAL (diagnóstico): muestra el motivo real de Firebase en el aviso,
+    // porque el mensaje genérico ocultaba la causa. Se quita al terminar.
+    const motivo = (e && (e.code || (e.message ? String(e.message).slice(0, 90) : ""))) || "sin detalle";
+    aviso("No se pudo dar el punto. Motivo: " + motivo + ". Revisa tu conexión.");
   }finally{
     btnProponerReto.disabled = false;
   }
