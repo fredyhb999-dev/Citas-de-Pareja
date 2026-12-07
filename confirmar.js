@@ -31,7 +31,9 @@
 //     `location.replace`, `ver(...)`), usa `await aviso(...)`: el aviso guarda un
 //     paso del historial y, si no lo esperas, ese `history.back()` lo cierra de
 //     inmediato (se ve como un parpadeo).
-//   - Va en Z 95: encima de los modales normales (60) y de los fuegos (70).
+//   - Va en Z 120: encima de todas las capas de la app (los modales normales
+//     van en 60-70 y las ventanas nuevas en 100). Si una capa nueva sube de 120,
+//     se sube este numero tambien.
 //   - Si se pide otra confirmacion mientras esta abierta, la anterior se cierra
 //     como "no": nunca quedan dos encimadas.
 //   - Los colores se piden con `--card` y se caeen a `--tarjeta` (y asi con los
@@ -40,7 +42,7 @@
 // ============================================================================
 
 const ESTILO = `
-.cfCapa{ position:fixed; inset:0; z-index:95; background:rgba(0,0,0,.6);
+.cfCapa{ position:fixed; inset:0; z-index:120; background:rgba(0,0,0,.6);
   display:flex; flex-direction:column; align-items:center; justify-content:center;
   padding:20px; }
 .cfCaja{ width:100%; max-width:380px; text-align:center;

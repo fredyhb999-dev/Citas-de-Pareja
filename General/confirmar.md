@@ -58,7 +58,9 @@ desincronizar nada (así lo hace `abortarPlacer()` en Castigos).
 
 - **El texto entra siempre con `textContent`**, nunca con `innerHTML`: varios de
   estos textos traen nombres, correos o accesorios que **vienen de Firebase**.
-- Va en **Z 95**: encima de los modales normales (60) y de los fuegos (70).
+- Va en **Z 120**: encima de todas las capas de la app (los modales normales en
+  60-70 y las ventanas nuevas en 100). Si una capa nueva sube de 120, se sube
+  también este número.
 - **Nunca dos cajas encimadas**: si se pide otra confirmacion con una abierta,
   la anterior se cierra como "no".
 - Los colores se piden con `--card` y **caen a `--tarjeta`** (y asi con los
