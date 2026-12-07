@@ -182,7 +182,7 @@ busca una función. Aquí se encuentra la zona y el nombre, y se va directo a la
 
 ---
 
-## `Retos/index.html` — 1,668 líneas
+## `Retos/index.html` — 1,664 líneas
 
 **Documento de detalle:** `General/Retos.md`
 
@@ -196,12 +196,12 @@ No usa `vista…`: muestra la pantalla de identidad o la app con
 | Crear reto: abrir, cerrar, leer y validar | `abrirFormulario()` / `cerrarFormulario()` / `leerFormulario()` / `validarFormulario()` | 728 / 792 / 814 / 831 |
 | La meta que se calcula sola | `calcularMeta()` / `pintarHintMeta()` | 685 / 674 |
 | Recompensa: mostrar u ocultar | `actualizarVisibilidadRecompensa()` / `abrirOverlayRecompensa()` | 657 / 960 |
-| Lista de retos y su estado | `renderRetos()` / `etiquetaEstado()` / `faltanTiempo()` | 1336 / 1514 / 1526 |
+| Lista de retos y su estado | `renderRetos()` / `etiquetaEstado()` / `faltanTiempo()` | 1332 / 1510 / 1522 |
 | Buscar, cumplir, rechazar, retirar, eliminar | `buscarReto()` / `marcarCumplida()` / `rechazarReto()` / `retirarReto()` / `eliminarReto()` | 1001 / 1133 / 1005 / 1017 / 1088 |
 | Reto propuesto por la IA | `cumplirRetoIA()` | 1032 |
-| Conteo y retos vencidos | `conteo()` / `nuevoConteo()` / `finalizarRetosVencidos()` | 1103 / 1148 / 1229 |
-| Cobrar la recompensa o aplicar el castigo | `cobrarRecompensaVisual()` / `aplicarCastigoVisual()` | 1198 / 1211 |
-| Escuchar los datos en vivo | `escucharRetos()` / `escucharUsuarios()` / `escucharBalances()` | 1545 / 1607 / 1622 |
+| Conteo y retos vencidos | `conteo()` / `nuevoConteo()` / `finalizarRetosVencidos()` | 1103 / 1148 / 1225 |
+| Cobrar la recompensa o aplicar el castigo | `cobrarRecompensaVisual()` / `aplicarCastigoVisual()` | 1194 / 1207 |
+| Escuchar los datos en vivo | `escucharRetos()` / `escucharUsuarios()` / `escucharBalances()` | 1541 / 1603 / 1618 |
 | Aviso de "nuevo" en la pestaña | `mostrarBanner()` / `bip()` / `notificar()` / `intentarResaltar()` | 412 / 418 / 430 / 455 |
 
 ---
@@ -592,17 +592,17 @@ volverTiendaReinstalar(897)
 
 ```
 abrirFormulario(728) · abrirOverlayRecompensa(960) · actualizarVisibilidadRecompensa(657)
-aplicarCastigoVisual(1211) · bip(418) · buscarReto(1001) · calcularMeta(685)
+aplicarCastigoVisual(1207) · bip(418) · buscarReto(1001) · calcularMeta(685)
 cargarIdentidadGuardada(552) · cerrarFormulario(792) · cerrarRecompensa(972)
-cobrarRecompensaVisual(1198) · conteo(1103) · cumplido(1298) · cumplirRetoIA(1032)
-diasRestantes(527) · eliminarReto(1088) · esc(509) · escucharBalances(1622)
-escucharRetos(1545) · escucharUsuarios(1607) · esRelevanteReto(1538) · estaSuprimido(441)
-etiquetaEstado(1514) · faltanTiempo(1526) · finalizarRetosVencidos(1229)
-firmaDeUsuarios(705) · firmaReto(1531) · formatearFecha(515) · guardarIdentidad(558)
+cobrarRecompensaVisual(1194) · conteo(1103) · cumplido(1294) · cumplirRetoIA(1032)
+diasRestantes(527) · eliminarReto(1088) · esc(509) · escucharBalances(1618)
+escucharRetos(1541) · escucharUsuarios(1603) · esRelevanteReto(1534) · estaSuprimido(441)
+etiquetaEstado(1510) · faltanTiempo(1522) · finalizarRetosVencidos(1225)
+firmaDeUsuarios(705) · firmaReto(1527) · formatearFecha(515) · guardarIdentidad(558)
 intentarResaltar(455) · leerFormulario(814) · llenarSelectAsignado(644)
 marcarCumplida(1133) · momentoFecha(547) · mostrarApp(579) · mostrarBanner(412)
 mostrarPantallaUsuario(563) · nombrePersona(700) · notificar(430) · nuevoConteo(1148)
-pintarHintMeta(674) · rechazarReto(1005) · renderBalances(602) · renderRetos(1336)
+pintarHintMeta(674) · rechazarReto(1005) · renderBalances(602) · renderRetos(1332)
 resumenHtml(711) · retirarReto(1017) · soyReceptor(845) · suprimir(438) · truncar(638)
 validarFormulario(831)
 ```

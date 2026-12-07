@@ -1115,7 +1115,7 @@ async function pagarFavor(db, f){
       t.update(refMio, { balance: increment(-aPagar) });
       t.set(doc(db, "puntosUsuarios", d.para.id), { balance: increment(aPagar) }, { merge: true });
       const idM = String(Date.now()) + Math.random().toString(36).slice(2, 6);
-      t.set(doc(collection(db, "puntos", yo.id), idM), {
+      t.set(doc(collection(db, "puntos", yo.id, "movimientos"), idM), {
         monto: -aPagar,
         motivo: "favor pagado",
         origen: "favores",
@@ -1125,7 +1125,7 @@ async function pagarFavor(db, f){
         fecha: serverTimestamp()
       });
       const idP = String(Date.now()) + Math.random().toString(36).slice(2, 6);
-      t.set(doc(collection(db, "puntos", d.para.id), idP), {
+      t.set(doc(collection(db, "puntos", d.para.id, "movimientos"), idP), {
         monto: aPagar,
         motivo: "favor recibido",
         origen: "favores",
@@ -1168,7 +1168,7 @@ async function cobrarCastigo(db, f){
           t.update(refSuyo, { balance: increment(-cobrado) });
           t.set(doc(db, "puntosUsuarios", yo.id), { balance: increment(cobrado) }, { merge: true });
           const idPaga = String(Date.now()) + Math.random().toString(36).slice(2, 6);
-          t.set(doc(collection(db, "puntos", d.para.id), idPaga), {
+          t.set(doc(collection(db, "puntos", d.para.id, "movimientos"), idPaga), {
             monto: -cobrado,
             motivo: "castigo cobrado",
             origen: "favores",
@@ -1178,7 +1178,7 @@ async function cobrarCastigo(db, f){
             fecha: serverTimestamp()
           });
           const idRecibe = String(Date.now()) + Math.random().toString(36).slice(2, 6);
-          t.set(doc(collection(db, "puntos", yo.id), idRecibe), {
+          t.set(doc(collection(db, "puntos", yo.id, "movimientos"), idRecibe), {
             monto: cobrado,
             motivo: "castigo cobrado",
             origen: "favores",

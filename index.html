@@ -1704,7 +1704,7 @@ async function abrirHistorial(u){
     const s = await getDoc(doc(db, "puntosUsuarios", u.id));
     const bal = (s.exists() ? (s.data().balance || 0) : 0);
     document.getElementById("invHistSaldo").textContent = "Saldo actual: " + bal + " pts";
-    const q = query(collection(db, "puntos", u.id), orderBy("fecha", "desc"), limit(50));
+    const q = query(collection(db, "puntos", u.id, "movimientos"), orderBy("fecha", "desc"), limit(50));
     const snap = await getDocs(q);
     if(snap.empty){
       const v = document.createElement("div");
@@ -2452,7 +2452,7 @@ document.getElementById("invEdGuardar").onclick = async ()=>{
         t.set(refSaldo, { balance: c.puntos }, { merge: true });
         if(delta !== 0){
           const idM = String(Date.now()) + Math.random().toString(36).slice(2, 6);
-          t.set(doc(collection(db, "puntos", c.id), idM), {
+          t.set(doc(collection(db, "puntos", c.id, "movimientos"), idM), {
             monto: delta,
             motivo: "ajuste manual",
             origen: "usuarios",

@@ -1065,7 +1065,7 @@ async function cumplirRetoIA(reto, id){
       if(asig.id){
         t.set(doc(db, "puntosUsuarios", asig.id), { balance: increment(valor) }, { merge: true });
         const idM = String(Date.now()) + Math.random().toString(36).slice(2, 6);
-        t.set(doc(collection(db, "puntos", asig.id), idM), {
+        t.set(doc(collection(db, "puntos", asig.id, "movimientos"), idM), {
           monto: valor,
           motivo: "reto IA cumplido",
           origen: "retos",
@@ -1112,7 +1112,7 @@ async function eliminarReto(reto, id){
       if(conteo > 0 && actual.asignadoA && actual.asignadoA.id){
         t.set(doc(db, "puntosUsuarios", actual.asignadoA.id), { balance: increment(-conteo) }, { merge: true });
         const idM = String(Date.now()) + Math.random().toString(36).slice(2, 6);
-        t.set(doc(collection(db, "puntos", actual.asignadoA.id), idM), {
+        t.set(doc(collection(db, "puntos", actual.asignadoA.id, "movimientos"), idM), {
           monto: -conteo,
           motivo: "reto eliminado",
           origen: "retos",
@@ -1167,7 +1167,7 @@ async function marcarCumplida(reto, id){
       if(actual.asignadoA && actual.asignadoA.id){
         t.set(doc(db, "puntosUsuarios", actual.asignadoA.id), { balance: increment(delta) }, { merge: true });
         const idM = String(Date.now()) + Math.random().toString(36).slice(2, 6);
-        t.set(doc(collection(db, "puntos", actual.asignadoA.id), idM), {
+        t.set(doc(collection(db, "puntos", actual.asignadoA.id, "movimientos"), idM), {
           monto: delta,
           motivo: "reto cumplido",
           origen: "retos",
@@ -1185,11 +1185,7 @@ async function marcarCumplida(reto, id){
     avisarTelegram(msg, APP_URL + "Retos/?reto=" + id);
   }catch(e){
     console.error(e);
-    // TEMPORAL (diagnóstico): muestra el motivo completo de Firebase en el
-    // aviso, porque el mensaje genérico ocultaba la causa. Se quita al terminar.
-    const motivo = (e && e.code ? e.code + " — " : "")
-      + (e && e.message ? String(e.message).slice(0, 180) : "sin detalle");
-    aviso("No se pudo dar el punto. Motivo: " + motivo);
+    aviso("Error al dar el punto. Revisa tu conexión.");
   }finally{
     btnProponerReto.disabled = false;
   }
@@ -1269,7 +1265,7 @@ async function finalizarRetosVencidos(){
           if(data.asignadoA && data.asignadoA.id && pierde > 0){
             t.set(doc(db, "puntosUsuarios", data.asignadoA.id), { balance: increment(-pierde) }, { merge: true });
             const idM = String(Date.now()) + Math.random().toString(36).slice(2, 6);
-            t.set(doc(collection(db, "puntos", data.asignadoA.id), idM), {
+            t.set(doc(collection(db, "puntos", data.asignadoA.id, "movimientos"), idM), {
               monto: -pierde,
               motivo: "reto IA no cumplido",
               origen: "retos",
@@ -1283,7 +1279,7 @@ async function finalizarRetosVencidos(){
           if(otro && otro !== (data.asignadoA && data.asignadoA.id) && gana > 0){
             t.set(doc(db, "puntosUsuarios", otro), { balance: increment(gana) }, { merge: true });
             const idM = String(Date.now()) + Math.random().toString(36).slice(2, 6);
-            t.set(doc(collection(db, "puntos", otro), idM), {
+            t.set(doc(collection(db, "puntos", otro, "movimientos"), idM), {
               monto: gana,
               motivo: "reto IA no cumplido (diferencia)",
               origen: "retos",
@@ -1314,7 +1310,7 @@ async function finalizarRetosVencidos(){
           if(data.asignadoA && data.asignadoA.id && pen > 0){
             t.set(doc(db, "puntosUsuarios", data.asignadoA.id), { balance: increment(-pen) }, { merge: true });
             const idM = String(Date.now()) + Math.random().toString(36).slice(2, 6);
-            t.set(doc(collection(db, "puntos", data.asignadoA.id), idM), {
+            t.set(doc(collection(db, "puntos", data.asignadoA.id, "movimientos"), idM), {
               monto: -pen,
               motivo: "reto no cumplido (penalización)",
               origen: "retos",
