@@ -11,38 +11,44 @@
 ### Centro de Adquisiciones Personal (nuevo, oct-2026)
 
 Cada persona tiene un **Centro de Adquisiciones**: su lista secreta de deseos y la
-tienda donde su pareja puede "comprar" lo que esa persona quiere que cumpla. Se
-entra desde el **submenú Retos** del menú principal, como una tarjeta más ahí
-junto a "Retos": **"Centro de Adquisiciones de [nombre]"** (el nombre de quien
-**no** eres tú).
+tienda donde se "compra" lo que esa persona quiere que cumpla. Se entra desde el
+**submenú Retos** del menú principal, como una tarjeta más ahí junto a "Retos":
+**"Centro de Adquisiciones"** (sin nombre; los nombres van dentro, en las
+pestañas).
 
 **Ojo dónde vive:** la tarjeta está en el **submenú `Retos`** de `index.html`, que
 se arma desde la lista `packs` fija (como Retos y Diablitos), **no** dentro de la
 pantalla `Retos/index.html`. Se puso primero en la pantalla de Retos y ahí no se ve
 bien (decisión de Fredy, oct-2026): lo natural es entrar al submenú y elegir.
 
-**El nombre de la pareja es dinámico:** se arma con `nombreParejaMenu()` (usa la
-copia local de usuarios y solo cae a Firestore si está vacía). Si no hay pareja
-registrada, la tarjeta **no se muestra** (el Centro es de dos).
+**El nombre de la pareja ya no va en la tarjeta** (confundía, dic-2026).
+`nombreParejaMenu()` se usa solo para saber si hay pareja: si no la hay, la
+tarjeta **no se muestra** (el Centro es de dos).
 
-**Cómo funciona (tú = el que paga en los dos pasos):**
+**Cómo funciona:**
 
 1. Anotas un deseo en tu lista secreta (nombre + descripción).
-2. Pulsas **Activar**: se te descuentan **500** pts y el deseo aparece en la tienda
-   de tu pareja. Los 500 se cobran **una sola vez**; el deseo se queda en tu lista
+2. Pulsas **Activar**: se te descuentan **500** pts y el deseo **queda a la
+   venta**: tú lo ves en "Mi tienda" y tu pareja en la pestaña "Tienda de [tu
+   nombre]". Los 500 se cobran **una sola vez**; el deseo se queda en tu lista
    marcado "En venta".
-3. En la tienda de tu pareja lo **compras** por el **precio** (**100** pts), las
-   veces que quieras. Cada compra es **un pedido que tu pareja tiene que entregar**.
+3. La vista **Tienda** tiene **dos pestañas**: **"Mi tienda"** (tus deseos
+   activados) y **"Tienda de [pareja]"** (los de ella). En las dos se **compra**
+   por el **precio** (por omisión **100** pts), las veces que quieras. Cada compra
+   es **un pedido que tu pareja tiene que entregar**.
 4. Cuando te lo da, **tú** (el que compró) marcas **"Entregado"**.
 
-Los dos pagos los hace **la misma persona**, con **sus** puntos: cada quien gasta
-solo de su saldo. Los puntos son los mismos de `puntosUsuarios` que dan los retos.
+**Quién paga:** el **dueño del deseo** paga los 500 de activar; **el que compra**
+paga el precio, sea en su propia tienda o en la de su pareja. Nadie gasta del
+saldo del otro: cada quien paga con sus puntos. Los puntos son los mismos de
+`puntosUsuarios` que dan los retos.
 
 **Decisiones (no sobrescribir sin preguntar):**
 
 | Decisión | Detalle |
 |---|---|
 | Precio **por usuario**, no por deseo | Los 100 son **un número tuyo** para todos tus deseos. Si cambias el número, se le cambia a todos, ya vendidos incluidos |
+| Dos pestañas en la Tienda | **"Mi tienda"** y **"Tienda de [pareja]"**. En las dos se compra; el precio es el del **dueño del deseo** y lo paga **el que compra** |
 | Botón bloqueado sin saldo | No se compra "a debt": si no llegas al precio, el botón ni aparece. En retos sí se puede quedar negativo |
 | Borrar un deseo | **Solo si es secreto.** Si ya está **a la venta, aquí no se puede borrar** (decisión de Fredy, oct-2026): la ✕ no se dibuja y el botón de la ventana tampoco sale. **No hay forma de quitar un deseo de la tienda**, así que los puntos de activación no se devuelven nunca |
 | Desactivar un deseo | **No existe, a propósito.** Decidido lo mismo que el borrado: si está en la tienda, no se quita. Fredy dejó abierta la posibilidad de un lugar aparte más adelante, pero **hoy no hay ninguno** |
@@ -56,7 +62,7 @@ solo de su saldo. Los puntos son los mismos de `puntosUsuarios` que dan los reto
 | Archivo | Qué lleva |
 |---|---|
 | **`Retos/centro.html`** | **(nuevo)** La pantalla completa: 3 vistas, lectura en vivo, activar/comprar/borrar/entregar, navegación |
-| `index.html` | La tarjeta del Centro en el **submenú Retos** (lista `packs` fija, id `centro`, `seccion:"retos"`, `libre:true`, y en `FIJOS`) + `nombreParejaMenu()` + el ajuste de `tarjetaPack()` para rutas con `.html` |
+| `index.html` | La tarjeta del Centro en el **submenú Retos** (lista `packs` fija, id `centro`, `seccion:"retos"`, `libre:true`, y en `FIJOS`) + `nombreParejaMenu()` (solo para saber si hay pareja) + el ajuste de `tarjetaPack()` para rutas con `.html` |
 | `index.html` | El botón **🛒** por usuario en Usuarios y el overlay de los 2 números (`ptsActivar`, `precioCompra`) |
 | `herramientas/sintaxis/extract.py` | Se registró `Retos/centro.html` para que pase la revisión |
 
@@ -89,8 +95,10 @@ h1  +  p.desc
 [ .tabs con las otras dos vistas ]       ← pegados a su recuadro (ya no se alinean entre vistas)
 ```
 
-- **Tienda:** los deseos que activaste. El **nombre del producto va en coral** y
-  cada uno trae su botón **Comprar** (un botón de verdad, a la derecha).
+- **Tienda:** dos pestañas. **"Mi tienda"** son los deseos que activaste y
+  **"Tienda de [pareja]"** los que activó ella (los secretos no se ven). En las
+  dos, el **nombre del producto va en coral** y cada uno trae su botón **Comprar**
+  (un botón de verdad, a la derecha).
 - **Mis deseos:** tus deseos. **Tocar el deseo abre una ventana emergente** con
   solo **Activar** (y abajo **Borrar deseo**); la **✕** roja borra directo (con
   confirmación). Para **anotar uno nuevo** hay un botón **"Agregar deseo"** debajo

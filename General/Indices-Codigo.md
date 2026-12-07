@@ -82,7 +82,7 @@ busca una función. Aquí se encuentra la zona y el nombre, y se va directo a la
 
 ---
 
-## `index.html` — 2,934 líneas (pantalla inicial)
+## `index.html` — 2,929 líneas (pantalla inicial)
 
 **Documento de detalle:** `General/Pantallas.md` y `General/Usuarios.md`
 
@@ -91,17 +91,17 @@ busca una función. Aquí se encuentra la zona y el nombre, y se va directo a la
 
 | Para... | Función | Línea |
 |---|---|---|
-| Mostrar el menú y sus dos botones de esquina | `mostrarMenu()` / `verMenu()` | 666 / 1388 |
-| Dibujar las tarjetas del catálogo | `tarjetaPack()` / `renderPacks()` / `renderPacksDeVerdad()` | 764 / 800 / 825 |
-| Punto del carrito | `actualizarPuntoCarrito()` | 938 |
-| Submenús: hash, abrir y cerrar | `hashActual()` / `abrirSegunHash()` / `abrirSub()` / `cerrarSub()` | 1408 / 1412 / 1420 / 1430 |
-| Cada submenú | `abrirExp()` / `abrirJuegos()` / `abrirRetos()` / `abrirCom()` | 1437 / 1454 / 1465 / 1487 |
-| Engrane: abrir, cerrar, cambiar usuario | `mostrarGear()` / `cerrarGear()` / `abrirCambiarUsu()` | 2538 / 2550 / 2558 |
-| Telegram | `pintarTelegram()` | 2626 |
-| Usuarios: anatomía y lista | `pintarInvUsuarios()` / `guardarAnatomiaUsuario()` / `abrirEdUsuarios()` | 1551 / 1526 / 2309 |
-| Puntos e historial de movimientos | `abrirPuntos()` / `abrirHistorial()` | 1656 / 1693 |
-| Propuestas de precios: pintar, abrir, aceptar, rechazar | `pintarPropuestas()` / `abrirPropuestas()` / `aceptarPropuesta()` / `rechazarPropuesta()` | 2013 / 2086 / 2121 / 2173 |
-| Invitado: volver solo y escanear QR | `volverSiInvitadoSinPartida()` / `iniciarScan()` | 1206 / 1341 |
+| Mostrar el menú y sus dos botones de esquina | `mostrarMenu()` / `verMenu()` | 666 / 1383 |
+| Dibujar las tarjetas del catálogo | `tarjetaPack()` / `renderPacks()` / `renderPacksDeVerdad()` | 764 / 800 / 826 |
+| Punto del carrito | `actualizarPuntoCarrito()` | 933 |
+| Submenús: hash, abrir y cerrar | `hashActual()` / `abrirSegunHash()` / `abrirSub()` / `cerrarSub()` | 1403 / 1407 / 1415 / 1425 |
+| Cada submenú | `abrirExp()` / `abrirJuegos()` / `abrirRetos()` / `abrirCom()` | 1432 / 1449 / 1460 / 1482 |
+| Engrane: abrir, cerrar, cambiar usuario | `mostrarGear()` / `cerrarGear()` / `abrirCambiarUsu()` | 2533 / 2545 / 2553 |
+| Telegram | `pintarTelegram()` | 2621 |
+| Usuarios: anatomía y lista | `pintarInvUsuarios()` / `guardarAnatomiaUsuario()` / `abrirEdUsuarios()` | 1546 / 1521 / 2304 |
+| Puntos e historial de movimientos | `abrirPuntos()` / `abrirHistorial()` | 1651 / 1688 |
+| Propuestas de precios: pintar, abrir, aceptar, rechazar | `pintarPropuestas()` / `abrirPropuestas()` / `aceptarPropuesta()` / `rechazarPropuesta()` | 2008 / 2081 / 2116 / 2168 |
+| Invitado: volver solo y escanear QR | `volverSiInvitadoSinPartida()` / `iniciarScan()` | 1201 / 1336 |
 
 ---
 
@@ -315,7 +315,7 @@ No usa `vista…`: cambia de modo con `actualizarModo()`.
 
 ---
 
-## `Retos/centro.html` — 952 líneas
+## `Retos/centro.html` — 998 líneas
 
 **Documento de detalle:** `General/Centro-Adquisiciones.md`
 
@@ -324,15 +324,15 @@ No usa `vista…`: cambia de modo con `actualizarModo()`.
 
 | Para... | Función | Línea |
 |---|---|---|
-| Arrancar y escuchar | `iniciar()` / `escuchar()` | 920 / 895 |
-| Pintar todo y cambiar de pestaña | `pintarTodo()` / `ver()` / `pestana()` / `marcarNav()` | 620 / 407 / 623 / 416 |
-| Catálogo, deseos y pedidos | `pintarCatalogo()` / `pintarDeseos()` / `pintarPedidos()` | 543 / 562 / 586 |
-| Agregar deseo: modal y botón | `abrirAddModal()` / `cerrarAddModal()` / `actualizarBtnAdd()` | 798 / 807 / 792 |
-| Comprar, borrar deseo, borrar compra, entregar | `comprar()` / `borrarDeseo()` / `borrarCompra()` / `marcarEntregado()` | 836 / 739 / 772 / 882 |
-| Modales de la pantalla | `abrirModal()` / `pintarBotonesModal()` / `cerrarModal()` | 670 / 680 / 689 |
-| Favores dentro del Centro | `pintarFavores()` / `abrirFavor()` / `escucharFavores()` | 303 / 363 / 367 |
-| Precios y activación de favores | `numConfig()` / `miPrecio()` / `miActivar()` | 278 / 283 / 282 |
-| Filas, saldo y altura | `fila()` / `nodoSaldo()` / `pintaCaja()` / `ajustarAlturaPedidos()` | 483 / 520 / 529 / 637 |
+| Arrancar y escuchar | `iniciar()` / `escuchar()` | 966 / 937 |
+| Pintar todo y cambiar de pestaña | `pintarTodo()` / `ver()` / `pestana()` / `marcarNav()` | 640 / 418 / 643 / 429 |
+| Catálogo, deseos y pedidos | `pintarCatalogo()` / `pintarDeseos()` / `pintarPedidos()` | 571 / 582 / 606 |
+| Agregar deseo: modal y botón | `abrirAddModal()` / `cerrarAddModal()` / `actualizarBtnAdd()` | 838 / 847 / 832 |
+| Comprar, borrar deseo, borrar compra, entregar | `comprar()` / `borrarDeseo()` / `borrarCompra()` / `marcarEntregado()` | 876 / 779 / 812 / 924 |
+| Modales de la pantalla | `abrirModal()` / `pintarBotonesModal()` / `cerrarModal()` | 710 / 720 / 729 |
+| Favores dentro del Centro | `pintarFavores()` / `abrirFavor()` / `escucharFavores()` | 314 / 374 / 378 |
+| Precios y activación de favores | `numConfig()` / `miPrecio()` / `miActivar()` | 285 / 293 / 289 |
+| Filas, saldo y altura | `fila()` / `nodoSaldo()` / `pintaCaja()` / `ajustarAlturaPedidos()` | 496 / 534 / 543 / 657 |
 
 ---
 
@@ -467,32 +467,32 @@ volverTiendaReinstalar(983)
 ### `index.html`
 
 ```
-abrirCambiarUsu(2558) · abrirCom(1487) · abrirEdUsuarios(2309) · abrirExp(1437)
-abrirHistorial(1693) · abrirJuegos(1454) · abrirPanelUsuarios(2734) · abrirPropuestas(2086)
-abrirPuntos(1656) · abrirRetos(1465) · abrirSegunHash(1412) · abrirSub(1420)
-aceptarPropuesta(2121) · actualizarAvisoPropuestas(1933) · actualizarPuntoCarrito(938)
-adminId(1119) · agregarFila(1047) · aplicar(1308) · armarFilas(1042)
-cancelarPropuesta(2196) · cerrar(2278) · cerrarCom(1495) · cerrarEdUsuarios(2393)
-cerrarExp(1448) · cerrarGear(2550) · cerrarHistorial(1748) · cerrarJuegos(1462)
-cerrarOverlaysInv(2528) · cerrarPropuestas(2095) · cerrarPuntos(1675) · cerrarRetos(1475)
-cerrarSub(1430) · conTiempo(591) · crearFilaProp(1979) · detenerScan(1237)
-detenerScanInv(2787) · entrar(1146) · etiqueta(1293) · etiquetaAnatomia(1520)
-etiquetaProp(2010) · formatearFechaMov(1684) · guardarAnatomiaUsuario(1526)
-hashActual(1408) · hashTexto(2257) · iconoMenu(620) · iniciar(1169)
-iniciarPropuestas(1959) · iniciarScan(1341) · invModoScan(2565) · invMsg(1503)
-invRefrescar(1508) · invVer(2488) · irPaso3(1027) · lado(1523) · leerGuardado(615)
-mostrarGear(2538) · mostrarIdentidad(955) · mostrarMenu(666) · msg(586) · msgQR(1243)
-nombreParejaMenu(813) · normalizaNombre(2863) · overlayInvAbierto(2525) · overlaysInv(2522)
-parsearFB(598) · pedirPin(2267) · pintarInvUsuarios(1551) · pintarPropuestas(2013)
-pintarTelegram(2626) · ponerZoom(1260) · probar(1301) · propuestasAbiertas(1975)
-propuestasMiasPendientes(1907) · propuestasParaMi(1901) · propuestasResultadosNuevos(1913)
-propuestasResultadosVisibles(1921) · ptsRaw(2405) · quitarZoom(1250) · recargar(973)
-rechazarPropuesta(2173) · remateHero(647) · renderPacks(800) · renderPacksDeVerdad(825)
-renumerarRadios(1099) · resolverTodasPropuestas(2219) · salirSinHaberEntrado(2576)
-tarjetaPack(764) · textoDestinoProp(1894) · textoValorProp(1783) · tgApi(2643)
-tgEstado(2621) · tgGuardado(2607) · tgTarjeta(2614) · titulo(2027) · todos(2318)
-usuariosEfectivos(995) · valorEfectivoProp(1768) · valorPropValido(1775) · verHist(1599)
-verMenu(1388) · verPaso(609) · volverSiInvitadoSinPartida(1206)
+abrirCambiarUsu(2553) · abrirCom(1482) · abrirEdUsuarios(2304) · abrirExp(1432)
+abrirHistorial(1688) · abrirJuegos(1449) · abrirPanelUsuarios(2729) · abrirPropuestas(2081)
+abrirPuntos(1651) · abrirRetos(1460) · abrirSegunHash(1407) · abrirSub(1415)
+aceptarPropuesta(2116) · actualizarAvisoPropuestas(1928) · actualizarPuntoCarrito(933)
+adminId(1114) · agregarFila(1042) · aplicar(1303) · armarFilas(1037)
+cancelarPropuesta(2191) · cerrar(2273) · cerrarCom(1490) · cerrarEdUsuarios(2388)
+cerrarExp(1443) · cerrarGear(2545) · cerrarHistorial(1743) · cerrarJuegos(1457)
+cerrarOverlaysInv(2523) · cerrarPropuestas(2090) · cerrarPuntos(1670) · cerrarRetos(1470)
+cerrarSub(1425) · conTiempo(591) · crearFilaProp(1974) · detenerScan(1232)
+detenerScanInv(2782) · entrar(1141) · etiqueta(1288) · etiquetaAnatomia(1515)
+etiquetaProp(2005) · formatearFechaMov(1679) · guardarAnatomiaUsuario(1521)
+hashActual(1403) · hashTexto(2252) · iconoMenu(620) · iniciar(1164)
+iniciarPropuestas(1954) · iniciarScan(1336) · invModoScan(2560) · invMsg(1498)
+invRefrescar(1503) · invVer(2483) · irPaso3(1022) · lado(1518) · leerGuardado(615)
+mostrarGear(2533) · mostrarIdentidad(950) · mostrarMenu(666) · msg(586) · msgQR(1238)
+nombreParejaMenu(814) · normalizaNombre(2858) · overlayInvAbierto(2520) · overlaysInv(2517)
+parsearFB(598) · pedirPin(2262) · pintarInvUsuarios(1546) · pintarPropuestas(2008)
+pintarTelegram(2621) · ponerZoom(1255) · probar(1296) · propuestasAbiertas(1970)
+propuestasMiasPendientes(1902) · propuestasParaMi(1896) · propuestasResultadosNuevos(1908)
+propuestasResultadosVisibles(1916) · ptsRaw(2400) · quitarZoom(1245) · recargar(968)
+rechazarPropuesta(2168) · remateHero(647) · renderPacks(800) · renderPacksDeVerdad(826)
+renumerarRadios(1094) · resolverTodasPropuestas(2214) · salirSinHaberEntrado(2571)
+tarjetaPack(764) · textoDestinoProp(1889) · textoValorProp(1778) · tgApi(2638)
+tgEstado(2616) · tgGuardado(2602) · tgTarjeta(2609) · titulo(2022) · todos(2313)
+usuariosEfectivos(990) · valorEfectivoProp(1763) · valorPropValido(1770) · verHist(1594)
+verMenu(1383) · verPaso(609) · volverSiInvitadoSinPartida(1201)
 ```
 
 ### `Lenceria\index.html`
@@ -696,12 +696,13 @@ restaurarLista(744) · todosApagados(1038) · volverDesdeAccesorios(828)
 ### `Retos\centro.html`
 
 ```
-abrirAddModal(798) · abrirFavor(363) · abrirModal(670) · actualizarBtnAdd(792)
-ajustarAlturaPedidos(637) · borrarCompra(772) · borrarDeseo(739) · botonBorrarPedido(765)
-camposListos(789) · cerrarAddModal(807) · cerrarModal(689) · comprar(836) · descartados(342)
-esA(624) · escuchar(895) · escucharFavores(367) · fila(483) · iniciar(920)
-marcarEntregado(882) · marcarNav(416) · miActivar(282) · miPrecio(283) · modalAbierto(440)
-nodoSaldo(520) · numConfig(278) · pasoBase(652) · pestana(623) · pintaCaja(529)
-pintarBotonesModal(680) · pintarCatalogo(543) · pintarDeseos(562) · pintarFavores(303)
-pintarPedidos(586) · pintarTodo(620) · ver(407) · yoFresh(931)
+abrirAddModal(838) · abrirFavor(374) · abrirModal(710) · actualizarBtnAdd(832)
+ajustarAlturaPedidos(657) · ajustarAlturaTienda(679) · borrarCompra(812) · borrarDeseo(779)
+botonBorrarPedido(805) · camposListos(829) · cerrarAddModal(847) · cerrarModal(729)
+comprar(876) · descartados(353) · esA(644) · escuchar(937) · escucharFavores(378)
+fila(496) · filaProducto(560) · iniciar(966) · marcarEntregado(924) · marcarNav(429)
+miActivar(289) · miPrecio(293) · modalAbierto(453) · nodoSaldo(534) · numConfig(285)
+pasoBase(692) · pestana(643) · pestanaTienda(670) · pintaCaja(543) · pintarBotonesModal(720)
+pintarCatalogo(571) · pintarDeseos(582) · pintarFavores(314) · pintarPedidos(606)
+pintarTodo(640) · precioDe(292) · precioPareja(294) · ver(418) · yoFresh(977)
 ```

@@ -807,9 +807,10 @@ async function renderPacks(){
     }while(renderPendiente);
   }finally{ renderizando = false; }
 }
-// Nombre de la persona que NO eres tu, para el titulo del Centro de
-// Adquisiciones. Primero usa la copia local de usuarios (rapida, y ya esta
-// actualizada porque `entrar()` la cargo); solo si esta vacia va a Firestore.
+// Nombre de la persona que NO eres tu. Se usa para saber si hay pareja: la
+// tarjeta del Centro es de dos y no se muestra sin ella. Primero usa la copia
+// local de usuarios (rapida, y ya esta actualizada porque `entrar()` la cargo);
+// solo si esta vacia va a Firestore.
 async function nombreParejaMenu(){
   try{
     const yo = leerGuardado();
@@ -850,11 +851,10 @@ async function renderPacksDeVerdad(){
     { id: "retos", titulo: "Retos", icono: "🏆",
       desc: "Propón retos, gana puntos y cobra recompensas",
       ruta: "Retos", seccion: "retos", libre: true, orden: 10 },
-    // El Centro vive DENTRO del submenú de Retos (no en la pantalla de Retos):
-    // el titulo lleva el nombre de tu pareja, asi que se arma aqui, con el
-    // nombre que tenga ahora. Si no hay pareja registrada, la tarjeta no sale
-    // (el Centro es de dos). Es un archivo suelto, por eso la ruta trae .html
-    // y `tarjetaPack` ya no le agrega la "/" (oct-2026).
+    // El Centro vive DENTRO del submenú de Retos (no en la pantalla de Retos).
+    // Si no hay pareja registrada, la tarjeta no sale (el Centro es de dos).
+    // Es un archivo suelto, por eso la ruta trae .html y `tarjetaPack` ya no le
+    // agrega la "/" (oct-2026).
     // `orden: 20` lo deja DEBAJO de la tarjeta de Retos: sin esto el listado se
     // ordenaba por nombre y "Centro..." caia antes que "Retos".
     { id: "centro", titulo: "Centro de Adquisiciones", icono: "🛒",
@@ -877,15 +877,10 @@ async function renderPacksDeVerdad(){
       packs.push(Object.assign({ id: d.id }, d.data()));
     });
   }catch(e){}
-  // El Centro se titula con el nombre de la persona que NO eres tu. Si no hay
-  // pareja registrada, la tarjeta no se muestra (el Centro es de dos).
-  const nomPareja = await nombreParejaMenu();
-  if(nomPareja){
-    const c = packs.find(p=> p.id === "centro");
-    if(c) c.titulo = "Centro de Adquisiciones de " + nomPareja;
-  }else{
-    packs = packs.filter(p=> !p.necesitaPareja);
-  }
+  // El Centro es de dos: si no hay pareja registrada, la tarjeta no se muestra.
+  // El titulo ya NO lleva el nombre de la pareja (confundia, dic-2026): dentro
+  // hay una pestaña para la tienda de cada uno.
+  if(!await nombreParejaMenu()) packs = packs.filter(p=> !p.necesitaPareja);
   // El invitado ve el menu, pero no las tarjetas que son solo de la pareja
   // (`soloPareja`). Sin esto veria la tarjeta de Lenceria.
   if(soyInvitado()) packs = packs.filter(p=> !p.soloPareja);

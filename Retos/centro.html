@@ -147,10 +147,17 @@
 
 <!-- ================= TIENDA (entrada) ================= -->
 <div class="vista ver" id="vistaCatalogo">
-  <h1>Tienda de <span id="nombrePareja">tu pareja</span></h1>
+  <h1>Tienda</h1>
   <p class="desc" id="descCatalogo">Catálogo</p>
-  <div class="tablaBox vacia" id="cajaCatalogo">
+  <div class="tabs" id="tabsTienda">
+    <button class="tab activo" id="tabMiTienda">Mi tienda</button>
+    <button class="tab" id="tabTiendaPareja">Tienda de <span id="nombrePareja">tu pareja</span></button>
+  </div>
+  <div class="tablaBox vacia" id="cajaCatalogo" style="margin-top:12px;">
     <div class="vacio" id="vacioCatalogo">Todavía no hay nada a la venta.<br>Activa un deseo desde “Mis deseos”.</div>
+  </div>
+  <div class="tablaBox vacia" id="cajaCatalogoPareja" style="margin-top:12px;display:none;">
+    <div class="vacio" id="vacioCatalogoPareja">Todavía no hay nada a la venta.<br>Cuando tu pareja active un deseo, aparecerá aquí.</div>
   </div>
   <div class="tabs" style="margin-top:12px;">
     <button class="tab tabnav" id="navDeseos">Mis deseos</button>
@@ -272,7 +279,7 @@ const PRECIO_POR_DEFECTO = 100;
 const CLAVE_LOCAL = "appPareja_quienSoy";
 let yo = null, pareja = null, usuarios = [], miUsuario = null;
 let balance = 0;
-let deseos = [], compras = [], favores = [];
+let deseos = [], deseosPareja = [], compras = [], favores = [];
 let abiertoId = null;
 
 function numConfig(valor, porDefecto){
@@ -280,7 +287,11 @@ function numConfig(valor, porDefecto){
   return (isFinite(n) && n > 0) ? n : porDefecto;
 }
 function miActivar(){ return numConfig((miUsuario && miUsuario.ptsActivar) || (yo && yo.ptsActivar), ACT_POR_DEFECTO); }
-function miPrecio(){ return numConfig((miUsuario && miUsuario.precioCompra) || (yo && yo.precioCompra), PRECIO_POR_DEFECTO); }
+// El precio es de QUIEN ES EL DESEO (cada quien pone el suyo en 🛒), asi que en
+// la tienda de la pareja se cobra el precio de ella, no el mio.
+function precioDe(u){ return numConfig(u && u.precioCompra, PRECIO_POR_DEFECTO); }
+function miPrecio(){ return precioDe(miUsuario || yo); }
+function precioPareja(){ return precioDe(pareja); }
 const el = (id)=> document.getElementById(id);
 
 // ---------- FAVORES EXPRESS ----------
@@ -409,10 +420,12 @@ function ver(id, guardar){
   document.getElementById(id).classList.add("ver");
   marcarNav();
   if(id === "vistaPedidos") ajustarAlturaPedidos();
+  if(id === "vistaCatalogo") ajustarAlturaTienda();
   if(guardar !== false){ try{ history.pushState({ v: id }, ""); }catch(e){} }
   window.scrollTo(0, 0);
 }
 window.addEventListener("resize", ajustarAlturaPedidos);
+window.addEventListener("resize", ajustarAlturaTienda);
 function marcarNav(){
   // Las dos pestañas de abajo: la de la vista actual se ve activa.
   const v = document.querySelector(".vista.ver");
@@ -509,6 +522,7 @@ function fila(texto, detalle, tagTexto, tagClase){
 // `appendChild(null)` revienta, y al reventar se cortaba el pintado entero, asi
 // que los deseos nunca aparecian (bug grave, oct-2026).
 const VACIO_CAT = document.getElementById("vacioCatalogo");
+const VACIO_CAT_P = document.getElementById("vacioCatalogoPareja");
 const VACIO_DES = document.getElementById("vacioDeseos");
 const VACIO_COM = document.getElementById("vacioComprados");
 const VACIO_REC = document.getElementById("vacioRecibidos");
@@ -540,20 +554,26 @@ function pintaCaja(idCaja, nodoVacio, filas, conSaldo){
 }
 
 // ---------- tienda ----------
+// Dos tiendas en la misma vista: la mia y la de mi pareja. Cada una cobra el
+// precio de su duenio y las dos dejan comprar (paga el que compra, con sus
+// puntos). De la pareja solo se ve lo que ella activo: los secretos no.
+function filaProducto(d, precio){
+  const f = fila(d.nombre, d.descripcion, precio + " pts", "vendido");
+  f.classList.add("producto");             // el titulo se pinta en coral
+  const b = document.createElement("button");
+  b.className = "btnMini"; b.textContent = "Comprar";
+  // NACE OCULTO: sin saldo no se compra.
+  b.style.display = (balance >= precio) ? "block" : "none";
+  b.onclick = ()=> comprar(d.id);
+  f.appendChild(b);
+  return f;
+}
 function pintarCatalogo(){
-  const enVenta = deseos.filter(d=> d.enVenta).sort((a,b)=> (b.creadoEn||0) - (a.creadoEn||0));
-  const filas = enVenta.map(d=>{
-    const f = fila(d.nombre, d.descripcion, miPrecio() + " pts", "vendido");
-    f.classList.add("producto");           // el titulo se pinta en coral
-    const b = document.createElement("button");
-    b.className = "btnMini"; b.textContent = "Comprar";
-    // NACE OCULTO: sin saldo no se compra.
-    b.style.display = (balance >= miPrecio()) ? "block" : "none";
-    b.onclick = ()=> comprar(d.id);
-    f.appendChild(b);
-    return f;
-  });
-  pintaCaja("cajaCatalogo", VACIO_CAT, filas, true);
+  const mias = deseos.filter(d=> d.enVenta).sort((a,b)=> (b.creadoEn||0) - (a.creadoEn||0));
+  pintaCaja("cajaCatalogo", VACIO_CAT, mias.map(d=> filaProducto(d, miPrecio())), true);
+
+  const suyas = deseosPareja.filter(d=> d.enVenta).sort((a,b)=> (b.creadoEn||0) - (a.creadoEn||0));
+  pintaCaja("cajaCatalogoPareja", VACIO_CAT_P, suyas.map(d=> filaProducto(d, precioPareja())), true);
 }
 
 // ---------- mis deseos ----------
@@ -644,6 +664,26 @@ function ajustarAlturaPedidos(){
 el("tabComprados").onclick = ()=> pestana("comprados");
 el("tabRecibidos").onclick = ()=> pestana("recibidos");
 
+// La Tienda tambien tiene su pestaña ARRIBA (mi tienda / la de ella), asi que a
+// sus dos recuadros se les descuenta el alto real de esa pestaña, igual que en
+// Mis pedidos: los botones de abajo quedan siempre en el mismo lugar.
+function pestanaTienda(cual){
+  const esPareja = (cual === "pareja");
+  el("tabMiTienda").classList.toggle("activo", !esPareja);
+  el("tabTiendaPareja").classList.toggle("activo", esPareja);
+  el("cajaCatalogo").style.display = esPareja ? "none" : "";
+  el("cajaCatalogoPareja").style.display = esPareja ? "" : "none";
+}
+el("tabMiTienda").onclick = ()=> pestanaTienda("mia");
+el("tabTiendaPareja").onclick = ()=> pestanaTienda("pareja");
+function ajustarAlturaTienda(){
+  const alto = el("tabsTienda").offsetHeight;
+  if(!alto) return;
+  const h = "calc(48dvh - " + alto + "px)";
+  el("cajaCatalogo").style.height = h;
+  el("cajaCatalogoPareja").style.height = h;
+}
+
 // ---------- ventana emergente de un deseo (activar / borrar) ----------
 // Ventanas sobre la PANTALLA BASE: guardan su paso para que el atrás las cierre
 // sin salir del Centro. En las pestañas internas el `popstate` ya las cubre.
@@ -698,7 +738,7 @@ el("mdActivar").onclick = async ()=>{
   const id = abiertoId;
   const ok = await confirmar({
     titulo: "¿Activar este deseo?",
-    texto: "Se descuentan " + miActivar() + " pts y aparece en la tienda de " + (pareja ? pareja.nombre : "tu pareja") + ".",
+    texto: "Se descuentan " + miActivar() + " pts y el deseo queda a la venta para " + (pareja ? pareja.nombre : "tu pareja") + ".",
     ok: "Activar"
   });
   if(!ok) return;
@@ -834,16 +874,18 @@ el("btnAdd").onclick = async ()=>{
 
 // ---------- comprar / entregar ----------
 async function comprar(id){
-  const d = deseos.find(x=> x.id === id);
+  const d = deseos.find(x=> x.id === id) || deseosPareja.find(x=> x.id === id);
   if(!d || !d.enVenta) return;
+  // El precio es el del duenio del deseo; lo paga el que compra (yo).
+  const esMia = !!(d.duenio && d.duenio.id === yo.id);
+  const coste = esMia ? miPrecio() : precioPareja();
   const ok = await confirmar({
     titulo: "¿Comprar este deseo?",
-    texto: "Se descuentan " + miPrecio() + " pts y " + (pareja ? pareja.nombre : "tu pareja") + " tiene que entregártelo.",
+    texto: "Se descuentan " + coste + " pts y " + (pareja ? pareja.nombre : "tu pareja") + " tiene que entregártelo.",
     ok: "Comprar"
   });
   if(!ok) return;
   try{
-    const coste = miPrecio();
     const refCompra = doc(collection(db, "comprasDeseos"));
     await runTransaction(db, async (t)=>{
       const refSaldo = doc(db, "puntosUsuarios", yo.id);
@@ -894,8 +936,12 @@ async function marcarEntregado(id){
 // ---------- lecturas en vivo ----------
 function escuchar(){
   onSnapshot(deseosRef, (snap)=>{
-    deseos = snap.docs.map(d=>({ id: d.id, ...d.data() }))
-      .filter(d=> d.duenio && d.duenio.id === yo.id);
+    const todos = snap.docs.map(d=>({ id: d.id, ...d.data() }));
+    deseos = todos.filter(d=> d.duenio && d.duenio.id === yo.id);
+    // Los de la pareja: la tienda muestra solo los que ella puso a la venta.
+    deseosPareja = pareja
+      ? todos.filter(d=> d.duenio && d.duenio.id === pareja.id)
+      : [];
     pintarTodo();
   });
   onSnapshot(comprasRef, (snap)=>{
