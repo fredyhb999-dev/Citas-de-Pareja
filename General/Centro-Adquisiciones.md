@@ -57,6 +57,7 @@ de `puntosUsuarios` que dan los retos.
 | Desactivar un deseo | **No existe, a propósito.** Decidido lo mismo que el borrado: si está en la tienda, no se quita. Fredy dejó abierta la posibilidad de un lugar aparte más adelante, pero **hoy no hay ninguno** |
 | Al entregar no hay puntos | Quien entrega no gana nada: el pago ya fue al comprar |
 | Quién marca "Entregado" | **El que compró** (el cliente), no quien entrega |
+| Borrar un pedido | **Solo los ya entregados**, y cualquiera de los dos. Un pedido **pendiente no se borra**: se entrega y se marca "Recibí ✓" |
 | Aviso | Por **Telegram**, como los retos: al **activar** un deseo, al **comprar** y al **borrar**. Al marcar **"Entregado"** no avisa |
 | Colecciones | `deseos` (los deseos) y `comprasDeseos` (las compras) |
 
@@ -111,8 +112,9 @@ h1  +  p.hola ("Hola, [nombre] 💛")  +  p.desc
   aviso rojo *"Completa el nombre y Descripcion"*.
 - **Mis pedidos:** pestañas **"Los que yo compré"** / **"Los que me compraron"**,
   cada lista en su propio recuadro. En la de los que compraste, a la **derecha**
-  hay un botón verde **"Recibí ✓"** para **marcar entregado**. **Cada pedido trae
-  su ✕ roja** (en las dos pestañas) para **borrarlo**, con confirmación.
+  hay un botón verde **"Recibí ✓"** para **marcar entregado**; ese botón **solo lo
+  ve el que compró**, nunca quien entrega. **Solo los pedidos ya entregados traen
+  su ✕ roja** para borrarlos, con confirmación: un pendiente **no se borra**.
 
 **Cambios de interfaz del Centro (oct-2026):** el detalle con "Guardar cambios"
 se quitó; la descripción ahora se pide al dar de alta (no se edita después), y al
@@ -125,8 +127,11 @@ que cambies en ⚙️ Usuarios → 🛒 se ve sin recargar.
 - **El alta de deseo es una ventana** (`#modalAdd`), que abre el botón **"Agregar
   deseo"** debajo del recuadro: así la pantalla de Mis deseos no se llena de
   campos (pedido de Fredy, oct-2026).
-- **Cada pedido trae su ✕ roja** (`.x`) para **borrarlo**, en las dos pestañas de
-  "Mis pedidos", con la misma confirmación de borrar un deseo.
+- **La ✕ roja** (`.x`) **solo sale en los pedidos entregados**, en las dos pestañas
+  de "Mis pedidos", con confirmación. Un pedido **pendiente no se borra**: borrar
+  no es cumplir ni recibir, así que primero se entrega y el que compró marca
+  "Recibí ✓" (decisión de Fredy, dic-2026). `borrarCompra()` además lo impide por
+  dentro, por si se llega de otra forma.
 - En "Mis deseos", el aviso rojo **"Completa el nombre y Descripcion"** solo sale
   **al tocar "Agregar deseo" con campos faltantes**. El botón **no** se deshabilita
   (un botón deshabilitado no deja detectar el toque): se ve apagado con la clase

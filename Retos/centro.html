@@ -664,7 +664,8 @@ function pintarPedidos(){
       b.onclick = ()=> marcarEntregado(c.id);
       f.appendChild(b);
     }
-    f.appendChild(botonBorrarPedido(c.id));
+    // La ✕ solo sale en los YA ENTREGADOS: un pedido pendiente no se borra.
+    if(c.estado === "entregado") f.appendChild(botonBorrarPedido(c.id));
     return f;
   });
   pintaCaja("cajaComprados", VACIO_COM, filasMios);
@@ -674,7 +675,8 @@ function pintarPedidos(){
       ((c.comprador && c.comprador.nombre) || "—") + " te lo compró. Tú lo entregas.",
       (c.estado === "entregado") ? "Entregado" : "Te toca entregarlo",
       (c.estado === "entregado") ? "entregado" : "pendiente");
-    f.appendChild(botonBorrarPedido(c.id));
+    // Igual que arriba: mientras esté pendiente, aqui no hay nada que borrar.
+    if(c.estado === "entregado") f.appendChild(botonBorrarPedido(c.id));
     return f;
   });
   pintaCaja("cajaRecibidos", VACIO_REC, filasRecibidos);
@@ -854,10 +856,17 @@ function botonBorrarPedido(id){
 async function borrarCompra(id){
   const c = compras.find(x=> x.id === id);
   if(!c) return false;
+  // Un pedido PENDIENTE no se borra: borrar no es cumplir ni recibir. Primero se
+  // entrega y el que compro marca "Recibi"; solo despues se puede limpiar de la
+  // lista (decision de Fredy, dic-2026).
+  if(c.estado !== "entregado"){
+    aviso("Este pedido todavía está pendiente. Primero se entrega y el que compró marca «Recibí ✓».");
+    return false;
+  }
   const ok = await confirmar({
     aviso: true,
     titulo: "¿Borrar este pedido?",
-    texto: "Se quita de tu lista y de la de tu pareja. No se puede deshacer.",
+    texto: "Ya está entregado. Se quita de tu lista y de la de tu pareja. No se puede deshacer.",
     ok: "Borrar"
   });
   if(!ok) return false;

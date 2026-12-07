@@ -315,7 +315,7 @@ No usa `vista…`: cambia de modo con `actualizarModo()`.
 
 ---
 
-## `Retos/centro.html` — 1,044 líneas
+## `Retos/centro.html` — 1,053 líneas
 
 **Documento de detalle:** `General/Centro-Adquisiciones.md`
 
@@ -324,15 +324,15 @@ No usa `vista…`: cambia de modo con `actualizarModo()`.
 
 | Para... | Función | Línea |
 |---|---|---|
-| Arrancar y escuchar | `iniciar()` / `escuchar()` | 1008 / 979 |
-| Pintar todo y cambiar de pestaña | `pintarTodo()` / `ver()` / `pestana()` / `marcarNav()` | 682 / 432 / 685 / 445 |
+| Arrancar y escuchar | `iniciar()` / `escuchar()` | 1017 / 988 |
+| Pintar todo y cambiar de pestaña | `pintarTodo()` / `ver()` / `pestana()` / `marcarNav()` | 684 / 432 / 687 / 445 |
 | Catálogo, deseos y pedidos | `pintarCatalogo()` / `pintarDeseos()` / `pintarPedidos()` | 612 / 624 / 648 |
-| Agregar deseo: modal y botón | `abrirAddModal()` / `cerrarAddModal()` / `actualizarBtnAdd()` | 880 / 889 / 874 |
-| Comprar, borrar deseo, borrar compra, entregar | `comprar()` / `borrarDeseo()` / `borrarCompra()` / `marcarEntregado()` | 918 / 821 / 854 / 966 |
-| Modales de la pantalla | `abrirModal()` / `pintarBotonesModal()` / `cerrarModal()` | 752 / 762 / 771 |
+| Agregar deseo: modal y botón | `abrirAddModal()` / `cerrarAddModal()` / `actualizarBtnAdd()` | 889 / 898 / 883 |
+| Comprar, borrar deseo, borrar compra, entregar | `comprar()` / `borrarDeseo()` / `borrarCompra()` / `marcarEntregado()` | 927 / 823 / 856 / 975 |
+| Modales de la pantalla | `abrirModal()` / `pintarBotonesModal()` / `cerrarModal()` | 754 / 764 / 773 |
 | Favores dentro del Centro | `pintarFavores()` / `abrirFavor()` / `escucharFavores()` | 328 / 388 / 392 |
 | Precios y activación de favores | `numConfig()` / `miPrecio()` / `miActivar()` | 299 / 307 / 303 |
-| Filas, saldo y altura | `fila()` / `nodoSaldo()` / `pintaCaja()` / `ajustarAlturaPedidos()` | 534 / 572 / 581 / 699 |
+| Filas, saldo y altura | `fila()` / `nodoSaldo()` / `pintaCaja()` / `ajustarAlturaPedidos()` | 534 / 572 / 581 / 701 |
 
 ---
 
@@ -696,14 +696,14 @@ restaurarLista(744) · todosApagados(1038) · volverDesdeAccesorios(828)
 ### `Retos\centro.html`
 
 ```
-abrirAddModal(880) · abrirFavor(388) · abrirModal(752) · actualizarBtnAdd(874)
-ajustarAlturaPedidos(699) · ajustarAlturaSimples(477) · ajustarAlturaTienda(721)
-altoHola(471) · borrarCompra(854) · borrarDeseo(821) · botonBorrarPedido(847)
-camposListos(871) · cerrarAddModal(889) · cerrarModal(771) · comprar(918) · descartados(367)
-esA(686) · escuchar(979) · escucharFavores(392) · fila(534) · filaProducto(599)
-iniciar(1008) · marcarEntregado(966) · marcarNav(445) · miActivar(303) · miPrecio(307)
-modalAbierto(491) · nodoSaldo(572) · numConfig(299) · pasoBase(734) · pestana(685)
-pestanaTienda(712) · pintaCaja(581) · pintarBotonesModal(762) · pintarCatalogo(612)
+abrirAddModal(889) · abrirFavor(388) · abrirModal(754) · actualizarBtnAdd(883)
+ajustarAlturaPedidos(701) · ajustarAlturaSimples(477) · ajustarAlturaTienda(723)
+altoHola(471) · borrarCompra(856) · borrarDeseo(823) · botonBorrarPedido(849)
+camposListos(880) · cerrarAddModal(898) · cerrarModal(773) · comprar(927) · descartados(367)
+esA(688) · escuchar(988) · escucharFavores(392) · fila(534) · filaProducto(599)
+iniciar(1017) · marcarEntregado(975) · marcarNav(445) · miActivar(303) · miPrecio(307)
+modalAbierto(491) · nodoSaldo(572) · numConfig(299) · pasoBase(736) · pestana(687)
+pestanaTienda(714) · pintaCaja(581) · pintarBotonesModal(764) · pintarCatalogo(612)
 pintarDeseos(624) · pintarFavores(328) · pintarHola(465) · pintarPedidos(648)
-pintarTodo(682) · precioDe(306) · precioPareja(308) · ver(432) · yoFresh(1022)
+pintarTodo(684) · precioDe(306) · precioPareja(308) · ver(432) · yoFresh(1031)
 ```
