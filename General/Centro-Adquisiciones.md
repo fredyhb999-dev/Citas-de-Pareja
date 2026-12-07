@@ -54,14 +54,14 @@ saldo del otro: cada quien paga con sus puntos. Los puntos son los mismos de
 | Desactivar un deseo | **No existe, a propósito.** Decidido lo mismo que el borrado: si está en la tienda, no se quita. Fredy dejó abierta la posibilidad de un lugar aparte más adelante, pero **hoy no hay ninguno** |
 | Al entregar no hay puntos | Quien entrega no gana nada: el pago ya fue al comprar |
 | Quién marca "Entregado" | **El que compró** (el cliente), no quien entrega |
-| Aviso | La compra avisa por **Telegram**, como los retos |
+| Aviso | Por **Telegram**, como los retos: al **activar** un deseo, al **comprar** y al **borrar**. Al marcar **"Entregado"** no avisa |
 | Colecciones | `deseos` (los deseos) y `comprasDeseos` (las compras) |
 
 **Archivos:**
 
 | Archivo | Qué lleva |
 |---|---|
-| **`Retos/centro.html`** | **(nuevo)** La pantalla completa: 3 vistas, lectura en vivo, activar/comprar/borrar/entregar, navegación |
+| **`Retos/centro.html`** | **(nuevo)** La pantalla completa: 4 vistas, lectura en vivo, activar/comprar/borrar/entregar, navegación |
 | `index.html` | La tarjeta del Centro en el **submenú Retos** (lista `packs` fija, id `centro`, `seccion:"retos"`, `libre:true`, y en `FIJOS`) + `nombreParejaMenu()` (solo para saber si hay pareja) + el ajuste de `tarjetaPack()` para rutas con `.html` |
 | `index.html` | El botón **🛒** por usuario en Usuarios y el overlay de los 2 números (`ptsActivar`, `precioCompra`) |
 | `herramientas/sintaxis/extract.py` | Se registró `Retos/centro.html` para que pase la revisión |
@@ -86,13 +86,13 @@ Peligrosas → ⚙️).** Se copiaron sus clases tal cual:
 | `.btnMini` | Botón chico pegado a la derecha de un renglón (**Comprar**, **Recibí ✓**) |
 | `.tag` | El chipito de estado ("Secreto", "En venta", "Pendiente", "Entregado") |
 
-**Cómo quedó el Centro (3 vistas, las tres con el mismo esqueleto):**
+**Cómo quedó el Centro (4 vistas, las cuatro con el mismo esqueleto):**
 
 ```
-h1  +  p.desc
+h1  +  p.hola ("Hola, [nombre] 💛")  +  p.desc
 [ recuadro .tablaBox con los datos ]      ← SIEMPRE dibujado, con altura fija
 [ .btnPri "Agregar deseo" (solo en deseos) ]
-[ .tabs con las otras dos vistas ]       ← pegados a su recuadro (ya no se alinean entre vistas)
+[ .tabs con las otras tres vistas ]      ← pegados a su recuadro (ya no se alinean entre vistas)
 ```
 
 - **Tienda:** dos pestañas. **"Mi tienda"** son los deseos que activaste y
@@ -158,9 +158,15 @@ recuadro.
   `ajustarAlturaPedidos()` mide `tabsPedidos.offsetHeight` y pone
   `height: calc(48dvh - Npx)`. Se mide de verdad, no se estima a ojo, y se vuelve
   a medir al cambiar de tamaño de pantalla.
+- **El saludo también se descuenta.** La línea **"Hola, [nombre] 💛"** va arriba de
+  los **cuatro** recuadros, así que a los cuatro se les resta su alto real
+  (`altoHola()`): en Mis pedidos y en la Tienda, junto al de su pestaña; en Mis
+  deseos y Favores, solito. Los botones de abajo no se mueven.
 
 **Texto de las vistas:** la Tienda dice **"Catálogo"**, y Mis deseos dice **"Anota
-tus deseos más secretos que quieres hacer realidad"**.
+tus deseos más secretos que quieres hacer realidad"**. Debajo del título, en las
+cuatro vistas, va siempre **"Hola, [nombre] 💛"**, con el nombre de la sesión en
+turquesa.
 
 **Un deseo a la venta ya no se borra (decisión de Fredy, oct-2026).** Antes se
 podía, con un aviso que decía *"se quita de ahí y no se devuelven los
@@ -235,7 +241,8 @@ carpetas ("Retos" → "Retos/") pero rompía con un archivo suelto
 ("Retos/centro.html/" no existe). Ahora, si la ruta ya trae `.html`, se usa tal cual.
 
 **Las vistas** (un solo archivo, no páginas separadas): **Tienda** (recuadro con
-scroll, más recientes primero) · **Mis deseos** · **Mis pedidos** (dos pestañas).
+scroll, más recientes primero) · **Mis deseos** · **Mis pedidos** (dos pestañas) ·
+**Favores Express** (la lista de `favor.js`).
 
 **Nota de método:** esta pantalla recibió el **tercer** intento de diseño, y las
 dos primeras fallaron por no copiar la pantalla correcta. Lo que al final funcionó

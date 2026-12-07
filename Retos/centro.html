@@ -35,6 +35,12 @@
     background:linear-gradient(90deg, var(--coral), var(--teal));
     -webkit-background-clip:text; background-clip:text; color:transparent; }
   p.desc{ font-size:.88rem; color:var(--fg-muted); max-width:360px; margin:0 0 18px; text-align:center; }
+  /* Saludo debajo del titulo: dice con que usuario se esta entrando. Es la MISMA
+     linea en las cuatro vistas; el nombre va en turquesa. Lleva el espacio de
+     abajo en el relleno (no en el margen) para que su alto se pueda descontar del
+     recuadro y los botones no se muevan. */
+  p.hola{ font-size:.9rem; color:var(--fg-muted); margin:0; padding:0 0 8px; text-align:center; }
+  p.hola b{ color:var(--teal); font-weight:600; }
 
   .vista{ display:none; width:100%; max-width:520px; flex-direction:column; align-items:center; }
   .vista.ver{ display:flex; }
@@ -148,6 +154,7 @@
 <!-- ================= TIENDA (entrada) ================= -->
 <div class="vista ver" id="vistaCatalogo">
   <h1>Tienda</h1>
+  <p class="hola">Hola, <b class="yoNombre"></b> 💛</p>
   <p class="desc" id="descCatalogo">Catálogo</p>
   <div class="tabs" id="tabsTienda">
     <button class="tab activo" id="tabMiTienda">Mi tienda</button>
@@ -173,6 +180,7 @@
      repiten aqui: viven en las ventanas de favor.js. -->
 <div class="vista" id="vistaFavores">
   <h1>Favores Express</h1>
+  <p class="hola">Hola, <b class="yoNombre"></b> 💛</p>
   <p class="desc">Ponle algo Picante a tu Día</p>
   <div class="tablaBox vacia" id="cajaFavores">
     <div class="vacio" id="vacioFavores">No hay favores pendientes.<br>Aprieta el botón 🛎️, está en la esquina de todas las pantallas, y solicita tu Favor Express.</div>
@@ -189,6 +197,7 @@
 <!-- ================= MIS DESEOS ================= -->
 <div class="vista" id="vistaDeseos">
   <h1>Mi lista de deseos</h1>
+  <p class="hola">Hola, <b class="yoNombre"></b> 💛</p>
   <p class="desc">Anota tus deseos más secretos que quieres hacer realidad</p>
   <div class="tablaBox vacia" id="cajaDeseos">
     <div class="vacio" id="vacioDeseos">Todavía no has anotado ningún deseo.</div>
@@ -204,6 +213,7 @@
 <!-- ================= MIS PEDIDOS ================= -->
 <div class="vista" id="vistaPedidos">
   <h1>Mis pedidos</h1>
+  <p class="hola">Hola, <b class="yoNombre"></b> 💛</p>
   <p class="desc" id="descPedidos">Lo que compraste y lo que te toca entregar.</p>
   <div class="tabs" id="tabsPedidos">
     <button class="tab activo" id="tabComprados">Los que yo compré</button>
@@ -421,11 +431,13 @@ function ver(id, guardar){
   marcarNav();
   if(id === "vistaPedidos") ajustarAlturaPedidos();
   if(id === "vistaCatalogo") ajustarAlturaTienda();
+  if(id === "vistaDeseos" || id === "vistaFavores") ajustarAlturaSimples();
   if(guardar !== false){ try{ history.pushState({ v: id }, ""); }catch(e){} }
   window.scrollTo(0, 0);
 }
 window.addEventListener("resize", ajustarAlturaPedidos);
 window.addEventListener("resize", ajustarAlturaTienda);
+window.addEventListener("resize", ajustarAlturaSimples);
 function marcarNav(){
   // Las dos pestañas de abajo: la de la vista actual se ve activa.
   const v = document.querySelector(".vista.ver");
@@ -440,6 +452,28 @@ function marcarNav(){
   el("navFavores").classList.toggle("activo", id === "vistaFavores");
   el("navFavores2").classList.toggle("activo", id === "vistaFavores");
   el("navFavores3").classList.toggle("activo", id === "vistaFavores");
+}
+
+// ---------- saludo con el nombre ----------
+// "Hola, [nombre] 💛" va debajo del titulo en las CUATRO vistas. El nombre sale
+// de la sesion abierta y se refresca con la lista de usuarios: si lo renombras
+// en Usuarios, aqui se ve el nuevo.
+function pintarHola(){
+  const nombre = (miUsuario && miUsuario.nombre) || (yo && yo.nombre) || "";
+  document.querySelectorAll(".yoNombre").forEach(b=> b.textContent = nombre);
+}
+// Alto real de esa linea, para descontarlo del recuadro. Se mide la de la vista
+// que se esta viendo: las ocultas miden 0.
+function altoHola(){
+  const h = document.querySelector(".vista.ver .hola");
+  return h ? h.offsetHeight : 0;
+}
+// Mis deseos y Favores no tienen pestaña arriba, pero si la linea del saludo: se
+// les descuenta su alto para que los botones de abajo no se muevan.
+function ajustarAlturaSimples(){
+  const h = "calc(48dvh - " + altoHola() + "px)";
+  el("cajaDeseos").style.height = h;
+  el("cajaFavores").style.height = h;
 }
 document.getElementById("lnkInicio").addEventListener("click", (e)=>{
   const v = document.querySelector(".vista.ver");
@@ -657,7 +691,7 @@ function pestana(cual){
 function ajustarAlturaPedidos(){
   const alto = el("tabsPedidos").offsetHeight;
   if(!alto) return;
-  const h = "calc(48dvh - " + alto + "px)";
+  const h = "calc(48dvh - " + alto + "px - " + altoHola() + "px)";
   el("cajaComprados").style.height = h;
   el("cajaRecibidos").style.height = h;
 }
@@ -679,7 +713,7 @@ el("tabTiendaPareja").onclick = ()=> pestanaTienda("pareja");
 function ajustarAlturaTienda(){
   const alto = el("tabsTienda").offsetHeight;
   if(!alto) return;
-  const h = "calc(48dvh - " + alto + "px)";
+  const h = "calc(48dvh - " + alto + "px - " + altoHola() + "px)";
   el("cajaCatalogo").style.height = h;
   el("cajaCatalogoPareja").style.height = h;
 }
@@ -969,6 +1003,9 @@ async function iniciar(){
     document.body.innerHTML = '<div style="padding:40px 24px;text-align:center;color:var(--fg-muted);">Elige tu usuario en el <a href="../index.html" style="color:var(--teal);">inicio</a> para usar el Centro.</div>';
     return;
   }
+  // El saludo se pinta ya con la copia local (no espera a la red) y se vuelve a
+  // pintar abajo con el usuario fresco, por si lo renombraron.
+  pintarHola();
   usuarios = await cargarUsuarios(db, getDoc, doc, []);
   // Los dos numeros del Centro (activar y precio) viven en config/ajustes, NO en
   // la copia local de la identidad. Se traen del usuario fresco para que lo que
@@ -983,6 +1020,7 @@ async function iniciar(){
   pareja = usuarios.find(u=> u && u.id && u.id !== yo.id && !u.invitado)
           || usuarios.find(u=> u && u.id && u.id !== yo.id) || null;
   el("nombrePareja").textContent = pareja ? pareja.nombre : "tu pareja";
+  pintarHola();
   ver("vistaCatalogo", false);
   marcarNav();
   pestana("comprados");
