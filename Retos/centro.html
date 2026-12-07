@@ -156,15 +156,19 @@
   <h1>Tienda</h1>
   <p class="hola">Hola, <b class="yoNombre"></b> 💛</p>
   <p class="desc" id="descCatalogo">Catálogo</p>
+  <!-- La tienda donde se COMPRA lleva el nombre de la pareja: son TUS deseos
+       activados, los que ella te cumple. "Mi tienda" enseña los deseos de ella y
+       solo se miran: comprar el deseo del otro dejaria al duenio entregando el
+       suyo. Abre en la pestaña donde se compra. -->
   <div class="tabs" id="tabsTienda">
-    <button class="tab activo" id="tabMiTienda">Mi tienda</button>
-    <button class="tab" id="tabTiendaPareja">Tienda de <span id="nombrePareja">tu pareja</span></button>
+    <button class="tab activo" id="tabTiendaPareja">Tienda de <span id="nombrePareja">tu pareja</span></button>
+    <button class="tab" id="tabMiTienda">Mi tienda</button>
   </div>
-  <div class="tablaBox vacia" id="cajaCatalogo" style="margin-top:12px;">
-    <div class="vacio" id="vacioCatalogo">Todavía no hay nada a la venta.<br>Activa un deseo desde “Mis deseos”.</div>
+  <div class="tablaBox vacia" id="cajaCatalogoPareja" style="margin-top:12px;">
+    <div class="vacio" id="vacioCatalogoPareja">Todavía no hay nada a la venta.<br>Activa un deseo desde “Mis deseos”.</div>
   </div>
-  <div class="tablaBox vacia" id="cajaCatalogoPareja" style="margin-top:12px;display:none;">
-    <div class="vacio" id="vacioCatalogoPareja">Todavía no hay nada a la venta.<br>Cuando tu pareja active un deseo, aparecerá aquí.</div>
+  <div class="tablaBox vacia" id="cajaCatalogo" style="margin-top:12px;display:none;">
+    <div class="vacio" id="vacioCatalogo">Todavía no hay nada a la venta.<br>Cuando tu pareja active un deseo, aparecerá aquí.</div>
   </div>
   <div class="tabs" style="margin-top:12px;">
     <button class="tab tabnav" id="navDeseos">Mis deseos</button>
@@ -588,26 +592,30 @@ function pintaCaja(idCaja, nodoVacio, filas, conSaldo){
 }
 
 // ---------- tienda ----------
-// Dos tiendas en la misma vista: la mia y la de mi pareja. Cada una cobra el
-// precio de su duenio y las dos dejan comprar (paga el que compra, con sus
-// puntos). De la pareja solo se ve lo que ella activo: los secretos no.
-function filaProducto(d, precio){
+// Dos tiendas en la misma vista: "Tienda de [pareja]" son MIS deseos activados
+// (los que ella me cumple): ahi se compra, al precio mio, y paga el que compra.
+// "Mi tienda" son los deseos de ella, SOLO para mirar: comprar el deseo del otro
+// dejaria al duenio entregando su propio deseo.
+function filaProducto(d, precio, comprable){
   const f = fila(d.nombre, d.descripcion, precio + " pts", "vendido");
   f.classList.add("producto");             // el titulo se pinta en coral
-  const b = document.createElement("button");
-  b.className = "btnMini"; b.textContent = "Comprar";
-  // NACE OCULTO: sin saldo no se compra.
-  b.style.display = (balance >= precio) ? "block" : "none";
-  b.onclick = ()=> comprar(d.id);
-  f.appendChild(b);
+  if(comprable !== false){
+    const b = document.createElement("button");
+    b.className = "btnMini"; b.textContent = "Comprar";
+    // NACE OCULTO: sin saldo no se compra.
+    b.style.display = (balance >= precio) ? "block" : "none";
+    b.onclick = ()=> comprar(d.id);
+    f.appendChild(b);
+  }
   return f;
 }
 function pintarCatalogo(){
-  const mias = deseos.filter(d=> d.enVenta).sort((a,b)=> (b.creadoEn||0) - (a.creadoEn||0));
-  pintaCaja("cajaCatalogo", VACIO_CAT, mias.map(d=> filaProducto(d, miPrecio())), true);
-
+  // Las dos listas se ordenan igual: lo mas nuevo primero.
   const suyas = deseosPareja.filter(d=> d.enVenta).sort((a,b)=> (b.creadoEn||0) - (a.creadoEn||0));
-  pintaCaja("cajaCatalogoPareja", VACIO_CAT_P, suyas.map(d=> filaProducto(d, precioPareja())), true);
+  pintaCaja("cajaCatalogo", VACIO_CAT, suyas.map(d=> filaProducto(d, precioPareja(), false)), true);
+
+  const mias = deseos.filter(d=> d.enVenta).sort((a,b)=> (b.creadoEn||0) - (a.creadoEn||0));
+  pintaCaja("cajaCatalogoPareja", VACIO_CAT_P, mias.map(d=> filaProducto(d, miPrecio())), true);
 }
 
 // ---------- mis deseos ----------
@@ -772,7 +780,7 @@ el("mdActivar").onclick = async ()=>{
   const id = abiertoId;
   const ok = await confirmar({
     titulo: "¿Activar este deseo?",
-    texto: "Se descuentan " + miActivar() + " pts y el deseo queda a la venta para " + (pareja ? pareja.nombre : "tu pareja") + ".",
+    texto: "Se descuentan " + miActivar() + " pts y el deseo queda a la venta en «Tienda de " + (pareja ? pareja.nombre : "tu pareja") + "».",
     ok: "Activar"
   });
   if(!ok) return;
@@ -908,11 +916,11 @@ el("btnAdd").onclick = async ()=>{
 
 // ---------- comprar / entregar ----------
 async function comprar(id){
-  const d = deseos.find(x=> x.id === id) || deseosPareja.find(x=> x.id === id);
+  // Solo se compran los deseos de "Tienda de [pareja]", o sea los mios: los de
+  // ella se miran en "Mi tienda", sin boton.
+  const d = deseos.find(x=> x.id === id);
   if(!d || !d.enVenta) return;
-  // El precio es el del duenio del deseo; lo paga el que compra (yo).
-  const esMia = !!(d.duenio && d.duenio.id === yo.id);
-  const coste = esMia ? miPrecio() : precioPareja();
+  const coste = miPrecio();
   const ok = await confirmar({
     titulo: "¿Comprar este deseo?",
     texto: "Se descuentan " + coste + " pts y " + (pareja ? pareja.nombre : "tu pareja") + " tiene que entregártelo.",

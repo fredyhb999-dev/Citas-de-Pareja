@@ -315,7 +315,7 @@ No usa `vista…`: cambia de modo con `actualizarModo()`.
 
 ---
 
-## `Retos/centro.html` — 1,036 líneas
+## `Retos/centro.html` — 1,044 líneas
 
 **Documento de detalle:** `General/Centro-Adquisiciones.md`
 
@@ -324,15 +324,15 @@ No usa `vista…`: cambia de modo con `actualizarModo()`.
 
 | Para... | Función | Línea |
 |---|---|---|
-| Arrancar y escuchar | `iniciar()` / `escuchar()` | 1000 / 971 |
-| Pintar todo y cambiar de pestaña | `pintarTodo()` / `ver()` / `pestana()` / `marcarNav()` | 674 / 428 / 677 / 441 |
-| Catálogo, deseos y pedidos | `pintarCatalogo()` / `pintarDeseos()` / `pintarPedidos()` | 605 / 616 / 640 |
-| Agregar deseo: modal y botón | `abrirAddModal()` / `cerrarAddModal()` / `actualizarBtnAdd()` | 872 / 881 / 866 |
-| Comprar, borrar deseo, borrar compra, entregar | `comprar()` / `borrarDeseo()` / `borrarCompra()` / `marcarEntregado()` | 910 / 813 / 846 / 958 |
-| Modales de la pantalla | `abrirModal()` / `pintarBotonesModal()` / `cerrarModal()` | 744 / 754 / 763 |
-| Favores dentro del Centro | `pintarFavores()` / `abrirFavor()` / `escucharFavores()` | 324 / 384 / 388 |
-| Precios y activación de favores | `numConfig()` / `miPrecio()` / `miActivar()` | 295 / 303 / 299 |
-| Filas, saldo y altura | `fila()` / `nodoSaldo()` / `pintaCaja()` / `ajustarAlturaPedidos()` | 530 / 568 / 577 / 691 |
+| Arrancar y escuchar | `iniciar()` / `escuchar()` | 1008 / 979 |
+| Pintar todo y cambiar de pestaña | `pintarTodo()` / `ver()` / `pestana()` / `marcarNav()` | 682 / 432 / 685 / 445 |
+| Catálogo, deseos y pedidos | `pintarCatalogo()` / `pintarDeseos()` / `pintarPedidos()` | 612 / 624 / 648 |
+| Agregar deseo: modal y botón | `abrirAddModal()` / `cerrarAddModal()` / `actualizarBtnAdd()` | 880 / 889 / 874 |
+| Comprar, borrar deseo, borrar compra, entregar | `comprar()` / `borrarDeseo()` / `borrarCompra()` / `marcarEntregado()` | 918 / 821 / 854 / 966 |
+| Modales de la pantalla | `abrirModal()` / `pintarBotonesModal()` / `cerrarModal()` | 752 / 762 / 771 |
+| Favores dentro del Centro | `pintarFavores()` / `abrirFavor()` / `escucharFavores()` | 328 / 388 / 392 |
+| Precios y activación de favores | `numConfig()` / `miPrecio()` / `miActivar()` | 299 / 307 / 303 |
+| Filas, saldo y altura | `fila()` / `nodoSaldo()` / `pintaCaja()` / `ajustarAlturaPedidos()` | 534 / 572 / 581 / 699 |
 
 ---
 
@@ -696,14 +696,14 @@ restaurarLista(744) · todosApagados(1038) · volverDesdeAccesorios(828)
 ### `Retos\centro.html`
 
 ```
-abrirAddModal(872) · abrirFavor(384) · abrirModal(744) · actualizarBtnAdd(866)
-ajustarAlturaPedidos(691) · ajustarAlturaSimples(473) · ajustarAlturaTienda(713)
-altoHola(467) · borrarCompra(846) · borrarDeseo(813) · botonBorrarPedido(839)
-camposListos(863) · cerrarAddModal(881) · cerrarModal(763) · comprar(910) · descartados(363)
-esA(678) · escuchar(971) · escucharFavores(388) · fila(530) · filaProducto(594)
-iniciar(1000) · marcarEntregado(958) · marcarNav(441) · miActivar(299) · miPrecio(303)
-modalAbierto(487) · nodoSaldo(568) · numConfig(295) · pasoBase(726) · pestana(677)
-pestanaTienda(704) · pintaCaja(577) · pintarBotonesModal(754) · pintarCatalogo(605)
-pintarDeseos(616) · pintarFavores(324) · pintarHola(461) · pintarPedidos(640)
-pintarTodo(674) · precioDe(302) · precioPareja(304) · ver(428) · yoFresh(1014)
+abrirAddModal(880) · abrirFavor(388) · abrirModal(752) · actualizarBtnAdd(874)
+ajustarAlturaPedidos(699) · ajustarAlturaSimples(477) · ajustarAlturaTienda(721)
+altoHola(471) · borrarCompra(854) · borrarDeseo(821) · botonBorrarPedido(847)
+camposListos(871) · cerrarAddModal(889) · cerrarModal(771) · comprar(918) · descartados(367)
+esA(686) · escuchar(979) · escucharFavores(392) · fila(534) · filaProducto(599)
+iniciar(1008) · marcarEntregado(966) · marcarNav(445) · miActivar(303) · miPrecio(307)
+modalAbierto(491) · nodoSaldo(572) · numConfig(299) · pasoBase(734) · pestana(685)
+pestanaTienda(712) · pintaCaja(581) · pintarBotonesModal(762) · pintarCatalogo(612)
+pintarDeseos(624) · pintarFavores(328) · pintarHola(465) · pintarPedidos(648)
+pintarTodo(682) · precioDe(306) · precioPareja(308) · ver(432) · yoFresh(1022)
 ```
