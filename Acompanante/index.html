@@ -26,8 +26,12 @@
     -webkit-background-clip:text; background-clip:text; color:transparent; }
   #btnVolver{ background:none; color:var(--fg-muted); font-size:.75rem; text-decoration:underline; padding:4px; font-family:'Inter',sans-serif; }
   #sub{ font-size:.8rem; color:var(--fg-muted); margin-top:4px; }
-  #lista{ flex:1; overflow-y:auto; padding:16px 20px; display:flex; flex-direction:column; gap:10px;
-    max-height:calc(100dvh - 300px); min-height:200px; }
+  /* La lista ocupa TODO el alto que sobra, como el Chat de la pareja. Antes
+     tenía un `max-height:calc(100dvh - 300px)` y se quedaba en una ventanita:
+     al llenarse, los mensajes (y el tablero) salían con scroll y no se veían.
+     Sin ese tope, el flex la estira y el scroll aparece solo cuando de verdad
+     ya no cabe nada más. */
+  #lista{ flex:1; overflow-y:auto; padding:16px 20px; display:flex; flex-direction:column; gap:10px; }
   .msg{ max-width:85%; padding:10px 14px; border-radius:14px; font-size:.92rem; word-break:break-word;
     background:var(--card); border:1px solid var(--card-border); align-self:flex-start; white-space:pre-wrap; }
   .msg.mio{ align-self:flex-end; background:#2b2144; border-color:var(--teal); }
