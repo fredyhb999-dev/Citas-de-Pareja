@@ -26,6 +26,11 @@
     -webkit-background-clip:text; background-clip:text; color:transparent; }
   #btnVolver{ background:none; color:var(--fg-muted); font-size:.75rem; text-decoration:underline; padding:4px; font-family:'Inter',sans-serif; }
   #sub{ font-size:.8rem; color:var(--fg-muted); margin-top:4px; }
+  /* Estado del juego: tiros que quedan hoy y lo que falta por hacer. Se ve
+     siempre, sin tener que preguntar. Nace oculto y se muestra cuando la
+     partida ya cargó. */
+  #estadoJuego{ display:none; padding:0 20px 8px; font-size:.75rem; line-height:1.4;
+    color:var(--fg-muted); }
   /* La lista ocupa TODO el alto que sobra, como el Chat de la pareja. Antes
      tenía un `max-height:calc(100dvh - 300px)` y se quedaba en una ventanita:
      al llenarse, los mensajes (y el tablero) salían con scroll y no se veían.
@@ -118,6 +123,18 @@
   #extras button:disabled{ opacity:.4; cursor:default; }
   .msg.mono{ white-space:pre; overflow-x:auto; font-family:'Courier New',ui-monospace,monospace;
     font-size:.72rem; line-height:1.35; }
+  /* Tablero con color: agua en azul, tocado en rojo, hundido en rojo oscuro y
+     los barcos propios en verde. Se arma como cuadrícula de verdad, no como
+     texto, para que las columnas queden alineadas en cualquier teléfono. */
+  .msgTablero{ margin-top:8px; display:grid; grid-template-columns:repeat(11, 1fr); gap:2px;
+    width:260px; max-width:100%; }
+  .msgTablero .et{ display:flex; align-items:center; justify-content:center;
+    font-size:.55rem; color:var(--fg-muted); aspect-ratio:1; }
+  .msgTablero .c{ aspect-ratio:1; border-radius:3px; background:var(--bg); }
+  .msgTablero .c.agua{ background:#244a73; }
+  .msgTablero .c.tocado{ background:var(--rojo); }
+  .msgTablero .c.hundido{ background:#8f1f36; }
+  .msgTablero .c.mio{ background:var(--teal); }
   #modalBatalla{ position:fixed; inset:0; z-index:96; background:rgba(0,0,0,.72);
     display:none; flex-direction:column; align-items:center; justify-content:center; padding:14px; }
   .bCaja{ width:100%; max-width:380px; background:var(--card); border:1px solid var(--teal);
@@ -158,6 +175,8 @@
   </div>
   <div id="sub">Tu acompañante pícara: conversa, ideas y retos 😏</div>
 </div>
+
+<div id="estadoJuego"></div>
 
 <div id="pantLlave">
   <h1 style="font-family:'Chakra Petch',sans-serif;">Una llavecita 🔑</h1>
@@ -231,7 +250,7 @@ import { vigilarInvitaciones } from "../pestana.js";
 import {
   nombreCelda, celdaDe, celdasDeBarco, barcosVacios, estaAcomodado,
   seEncima, resultadoDeTiro, acomodarTodoAlAzar, barcoAlAzar,
-  dibujarTablero, diaDeHoy
+  diaDeHoy
 } from "../batalla.js";
 try{ montarFavor(); }catch(e){}
 
@@ -561,6 +580,7 @@ function textoLimpio(texto){
 }
 
 function pintar(){
+  pintarEstadoJuego();
   listaEl.innerHTML = "";
   if(!hist.length){
     vacioEl.innerHTML = "Saluda a " + NOMBRE_AI + " 👋<br>Pídeme un reto picarón 😏";
@@ -578,6 +598,8 @@ function pintar(){
     const t = document.createElement("div");
     t.textContent = m.texto;
     div.appendChild(a); div.appendChild(t);
+    // Tablero con color (el mensaje trae los datos, no el dibujo hecho).
+    if(m.tablero) montarTablero(div, m.tablero);
     // Botones que pide el juego (por ahora, acomodar los barcos).
     if(m.rol === "chispa" && m.accion === "acomodar"){
       const ba = document.createElement("button");
@@ -646,6 +668,45 @@ function pintar(){
   listaEl.scrollTop = listaEl.scrollHeight;
 }
 
+// Dibuja un tablero de 10x10 con encabezados. Colores:
+//   agua = azul, tocado = rojo, hundido = rojo oscuro, barco propio = verde.
+function montarTablero(contenedor, tab){
+  const g = document.createElement("div");
+  g.className = "msgTablero";
+  const letras = "ABCDEFGHIJ";
+  const et = (txt)=>{
+    const d = document.createElement("div");
+    d.className = "et";
+    d.textContent = txt;
+    g.appendChild(d);
+  };
+  et("");
+  for(const l of letras) et(l);
+
+  const rec = (tab && tab.recibidos) || {};
+  const barcos = (tab && tab.barcos) || [];
+  const hundidas = new Set();
+  barcos.forEach(b => { if(b && b.hundido) (b.celdas || []).forEach(c => hundidas.add(c)); });
+  const propias = new Set();
+  if(tab && tab.modo === "mio"){
+    barcos.forEach(b => (b.celdas || []).forEach(c => propias.add(c)));
+  }
+
+  for(let f = 0; f < 10; f++){
+    et(String(f + 1));
+    for(let c = 0; c < 10; c++){
+      const i = f * 10 + c;
+      const d = document.createElement("div");
+      d.className = "c";
+      if(rec[i] === "tocado") d.classList.add(hundidas.has(i) ? "hundido" : "tocado");
+      else if(rec[i] === "agua") d.classList.add("agua");
+      else if(tab && tab.modo === "mio" && propias.has(i)) d.classList.add("mio");
+      g.appendChild(d);
+    }
+  }
+  contenedor.appendChild(g);
+}
+
 async function llamarAI(textoUsuario){
   // El mensaje actual YA está en `hist` (se guarda antes de llamar), así que aquí
   // se saca de la historia. Antes no se sacaba y se mandaba DOS VECES seguidas:
@@ -661,7 +722,7 @@ async function llamarAI(textoUsuario){
   // (REGLA DE ORO), así que alcanza con eso.
   const contenidos = previos.concat([{ role: "user", parts: [{ text: textoUsuario }] }]);
   const cuerpo = {
-    system_instruction: { parts: [{ text: PERSONA }] },
+    system_instruction: { parts: [{ text: PERSONA + estadoParaIA() }] },
     contents: contenidos,
     generationConfig: { maxOutputTokens: 400, temperature: 0.9 }
   };
@@ -936,6 +997,15 @@ async function cargarJuego(){
   return true;
 }
 
+// Relee la partida antes de enseñar tiros o tableros: si el otro disparó desde
+// su teléfono, el estado de este ya está viejo y el tablero saldría sin nada.
+async function refrescarEstado(){
+  try{
+    const snap = await getDoc(refEstado());
+    if(snap.exists()) estadoJuego = snap.data();
+  }catch(e){}
+}
+
 // Al cambiar el día: 5 tiros otra vez y los barcos pendientes se acomodan al
 // azar en cuanto cualquiera de los dos abra el juego.
 async function asegurarDia(){
@@ -986,6 +1056,7 @@ async function tirarEn(celda){
     const mio = est.jugadores[yo.id];
     const otro = est.jugadores[yoJuego.id];
     if(!mio || !otro){ salida = { error:"partida" }; return; }
+    if(!(otro.barcos || []).some(estaAcomodado)){ salida = { error:"espera" }; return; }
     if(est.dia !== diaDeHoy()){ salida = { error:"dia" }; return; }
     if(mio.barcoPendiente){ salida = { error:"acomodar" }; return; }
     if(!(mio.barcos || []).some(estaAcomodado)){ salida = { error:"acomodar" }; return; }
@@ -1046,6 +1117,7 @@ async function hacerTiro(celda){
     const textos = {
       partida: "No encontré la partida. Vuelve a abrir Acompañante.",
       red: "No pude conectar. Revisa tu internet e inténtalo otra vez.",
+      espera: "Tu pareja todavía no ha acomodado sus barcos. Espera a que lo haga.",
       dia: "Cambió el día. Inténtalo otra vez.",
       acomodar: "Primero acomoda tus barcos: escribe «acomodar».",
       reto: "Tienes 3 retos guardados: manda el más antiguo antes de seguir disparando.",
@@ -1084,12 +1156,56 @@ async function avisarDelHundido(tamano){
     + ". Acomódalo en Acompañante.", baseUrl() + "Acompanante/");
 }
 
+// Lo que se ve arriba, siempre: tiros que quedan y lo que está pendiente.
+function pintarEstadoJuego(){
+  const el = document.getElementById("estadoJuego");
+  if(!el) return;
+  if(!juegoListo || !miJugador()){ el.style.display = "none"; return; }
+  const j = miJugador();
+  const quedan = Math.max(0, MAX_TIROS - (j.tirosHoy || 0));
+  const partes = ["🎯 Te quedan " + quedan + " de " + MAX_TIROS + " tiros hoy"];
+  const p = barcoPorAcomodar();
+  if(p) partes.push("🚢 Acomoda el barco de " + p.tamano);
+  const ds = misDerechos().length;
+  if(ds) partes.push("🎲 " + ds + (ds === 1 ? " reto guardado" : " retos guardados"));
+  const o = suJugador();
+  if(o && !(o.barcos || []).some(estaAcomodado)) partes.push("⏳ Esperando a tu pareja");
+  el.textContent = partes.join(" · ");
+  el.style.display = "block";
+}
+
+// Lo único del juego que la IA puede saber: lo tuyo, no el tablero del otro.
+// Además se le prohíbe jugar por su cuenta: si inventa un tiro, el tablero de
+// la app no lo registra y quedan los dos desfasados (pasó en la prueba de dic-2026).
+function estadoParaIA(){
+  if(!juegoListo || !miJugador()) return "";
+  const j = miJugador();
+  const quedan = Math.max(0, MAX_TIROS - (j.tirosHoy || 0));
+  const p = barcoPorAcomodar();
+  let s = "\n\n=== BATALLA NAVAL ===\n"
+    + "Hay un tablero entre ustedes dos, pero TÚ no lo llevas ni lo ves. "
+    + "NUNCA digas que un tiro dio agua, tocado o hundido, y NUNCA inventes un tablero. "
+    + "Si te proponen una casilla o te piden disparar, contesta que lo escriban así: «disparo en C3» (o solo «C3»), y que la app lo hace. "
+    + "Si te preguntan por tiros o tableros, remítelos a «mi tablero», «mis tiros» o «¿cuántos tiros me quedan?». "
+    + "La única excepción son las «Novedades de la batalla» que yo te paso: esas sí las puedes contar, sin inventar otras. "
+    + "Lo único que sabes del estado es esto:"
+    + " hoy te quedan " + quedan + " de " + MAX_TIROS + " tiros.";
+  if(p) s += " Tienes un barco de " + p.tamano + " por acomodar.";
+  const ds = misDerechos().length;
+  if(ds) s += " Tienes " + ds + (ds === 1 ? " reto guardado" : " retos guardados") + ".";
+  if(j.retoEnEspera) s += " Antes de volver a disparar tienes que mandar el más antiguo.";
+  const o = suJugador();
+  if(o && !(o.barcos || []).some(estaAcomodado)) s += " Tu pareja todavía no ha acomodado sus barcos: no puedes disparar hasta que lo haga.";
+  return s;
+}
+
 // El botón del dado se ve SIEMPRE (decisión de Fredy) y se apaga cuando no hay
 // derecho o cuando ya se gastaron los 5 intentos.
 function actualizarBotonReto(){
   const btn = document.getElementById("btnIdea");
   const d = derechoParaPedir();
   btn.disabled = !(juegoListo && d && (d.intentos || 0) < MAX_INTENTOS);
+  pintarEstadoJuego();
 }
 
 // ¿El mensaje es una orden del juego? Si sí, la ejecuta y devuelve true.
@@ -1103,31 +1219,50 @@ async function ordenDelJuego(texto){
 
   const pideTablero = /\bmi tablero\b/.test(limpio) || /^tablero$/.test(limpio) || /\bcomo va\b/.test(limpio);
   const pideTiros = /mis tiros|mis disparos|lo que he disparado/.test(limpio);
+  const pideCuantos = /cuantos tiros|cuántos tiros|tiros me quedan|me quedan tiros|tiros tengo|tiros quedan/.test(limpio);
   const pideAcomodo = /\bacomodar\b/.test(limpio)
     || /\bcolocar barcos\b/.test(limpio) || /\bponer barcos\b/.test(limpio);
 
-  if(pideTablero || pideTiros || pideAcomodo){
+  if(pideTablero || pideTiros || pideCuantos || pideAcomodo){
     hist.push({ rol:"yo", texto:t });
     if(!juegoListo){
       pushMensaje({ rol:"chispa", texto:"Dame un segundo: todavía estoy cargando la partida." });
+      return true;
+    }
+    // El estado de este teléfono puede estar viejo: si el otro disparó, hay que
+    // releerlo o el tablero sale sin los tiros (pasó en la prueba de dic-2026).
+    await refrescarEstado();
+    if(pideCuantos){
+      const j = miJugador() || {};
+      const quedan = Math.max(0, MAX_TIROS - (j.tirosHoy || 0));
+      let extra = "";
+      const p = barcoPorAcomodar();
+      if(p) extra += " Antes, acomoda el barco de " + p.tamano + ".";
+      const ds = misDerechos().length;
+      if(ds) extra += " Tienes " + ds + (ds === 1 ? " reto guardado" : " retos guardados") + ".";
+      const rival = suJugador();
+      if(!rival || !(rival.barcos || []).some(estaAcomodado)){
+        extra += " Tu pareja todavía no ha acomodado: espera para disparar.";
+      }
+      pushMensaje({ rol:"chispa", texto:"Te quedan " + quedan + " de " + MAX_TIROS + " tiros hoy." + extra });
       return true;
     }
     if(pideTiros){
       const s = suJugador() || {};
       const rec = s.recibidos || {};
       const vacio = !Object.keys(rec).length;
-      pushMensaje({ rol:"chispa", mono:true,
-        texto:"Tus tiros" + (vacio ? " (todavía no has disparado)" : "") + ":\n"
-          + dibujarTablero(s.barcos || [], rec, "tiros") });
+      pushMensaje({ rol:"chispa",
+        texto:"Tus tiros" + (vacio ? " (todavía no has disparado)" : ""),
+        tablero:{ barcos:s.barcos || [], recibidos:rec, modo:"tiros" } });
       return true;
     }
     if(pideTablero){
       const j = miJugador() || {};
       const rec = j.recibidos || {};
       const vacio = !Object.keys(rec).length;
-      pushMensaje({ rol:"chispa", mono:true,
-        texto:"Tu tablero" + (vacio ? " (todavía no te han disparado)" : "") + ":\n"
-          + dibujarTablero(j.barcos || [], rec, "mio") });
+      pushMensaje({ rol:"chispa",
+        texto:"Tu tablero" + (vacio ? " (todavía no te han disparado)" : ""),
+        tablero:{ barcos:j.barcos || [], recibidos:rec, modo:"mio" } });
       return true;
     }
     guardarHist();
@@ -1136,16 +1271,34 @@ async function ordenDelJuego(texto){
     return true;
   }
 
-  // "Disparo en B7", "tiro B7", "voy a tirar en b7" o solo "B7".
-  const conVerbo = /(?:dispar\w*|tir\w*|atac\w*|voy a (?:tirar|disparar))(?:\s+(?:en|a|a la|al))?\s+([a-j])\s*(10|[1-9])\b/i.exec(t);
-  const solo = /^\s*([a-j])\s*(10|[1-9])\s*$/i.exec(t);
-  const m = conVerbo || solo;
+  // Cualquier coordenada suelta cuenta como intento de tiro. Antes solo se
+  // aceptaba "disparo en C3" o "C3" pelado, y un "probemos en C3" se lo comía
+  // la IA: ella inventaba el resultado y el tablero de la app no registraba
+  // nada. Como siempre se pregunta antes de gastar un tiro, un falso positivo
+  // solo cuesta un "Cancelar".
+  const m = /(?:^|[^a-z0-9])([a-j])\s*(10|[1-9])(?![0-9a-z])/i.exec(t);
   if(m){
     const celda = celdaDe(m[1] + m[2]);
     if(celda < 0) return false;
     hist.push({ rol:"yo", texto:t });
     guardarHist();
     pintar();
+    // Contra un tablero vacío no se dispara: sería regalar los tiros del día y
+    // anotar «agua» que después no es verdad (decisión de Fredy, dic-2026).
+    // El estado puede estar viejo (tu pareja acaba de acomodar), así que se
+    // relee antes de decirte que esperes.
+    let rival = suJugador();
+    if(!rival || !(rival.barcos || []).some(estaAcomodado)){
+      try{
+        const snap = await getDoc(refEstado());
+        if(snap.exists()) estadoJuego = snap.data();
+      }catch(e){}
+      rival = suJugador();
+    }
+    if(!rival || !(rival.barcos || []).some(estaAcomodado)){
+      pushMensaje({ rol:"chispa", texto:"Tu pareja todavía no ha acomodado sus barcos. Espera a que lo haga y luego disparas." });
+      return true;
+    }
     // Se pregunta ANTES de gastar: con 5 tiros al día, un tecleo malo cuesta.
     const ok = await confirmar({
       titulo: "¿Disparo en " + nombreCelda(celda) + "?",

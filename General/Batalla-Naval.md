@@ -20,6 +20,8 @@ sabe.
   atacante la vio como agua y no vuelve a tirar ahí), así que ese barco puede no
   hundirse nunca. **Es a propósito**: no hay ganadores.
 - **5 tiros al día** por persona. Se usan cuando quieran y **no se acumulan**.
+- **No se dispara contra un tablero vacío:** si la pareja todavía no acomodó sus
+  barcos, la app espera. Sería regalar los tiros del día y anotar «agua» falsa.
 - Al hundir un barco, **el que lo hundió gana el derecho a un Reto picarón**. Al
   que se lo hundieron **se le da un barco nuevo del mismo tamaño** para acomodar.
 - **Los derechos no caducan y son máximo 3.** Si hunde otro barco teniendo 3, el
@@ -33,15 +35,32 @@ sabe.
 
 | Escribes | Qué pasa |
 |---|---|
+| «¿Cuántos tiros me quedan?» | La app contesta, con los pendientes (barco por acomodar, retos) |
 | «Mi tablero» | La app dibuja tus barcos y dónde te han dado |
 | «Mis tiros» | La app dibuja el tablero del otro como tú lo conoces |
 | «Acomodar» | Abre el mini-tablero táctil |
-| «Disparo en B7», «tiro B7», «voy a tirar en b7» o solo «B7» | La app **pregunta** «¿Disparo en B7?»; si confirmas, gasta un tiro |
+| «Disparo en B7», «probemos en B7» o solo «B7» | La app **pregunta** «¿Disparo en B7?»; si confirmas, gasta un tiro |
 | «¿Dónde están sus barcos?» | La IA dice que no lo sabe |
+
+**Cualquier mensaje con una casilla suelta** cuenta como intento de tiro, aunque
+venga con otras palabras («probemos en C3»): la app pregunta antes de gastar.
+La IA **no narra** disparos ni resultados; si le propones una casilla, te dice
+que la escribas así para que la app la ejecute. Si contara un «tocado» que la
+app no registró, el tablero y la charla quedarían desfasados.
+
+**El tablero se dibuja con color:** agua en azul, tocado en rojo, hundido en rojo
+oscuro y tus barcos en verde. Antes de enseñarlo se **relee la base**, para que
+salgan los tiros que el otro hizo desde su teléfono aunque este no los hubiera
+visto todavía.
 
 El botón **🎲 Reto picarón** sigue en la barra, **se ve siempre** y se apaga
 cuando no hay derecho o cuando ya se gastaron los 5 intentos. **No hay botón de
 Batalla**: los tiros y los tableros son por texto.
+
+**Arriba del chat se ve siempre el estado:** «🎯 Te quedan N de 5 tiros hoy», y
+si hay algo pendiente, el barco por acomodar y los retos guardados. Ese mismo
+estado (solo el tuyo, nunca el tablero del otro) se le pasa a la IA en cada
+llamada, para que pueda contestar «¿cuántos tiros me quedan?» sin inventar.
 
 ## Cómo está armado
 
