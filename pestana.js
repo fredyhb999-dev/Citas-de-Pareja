@@ -85,6 +85,15 @@ const TIPOS = {
     unoSolo: false,
     titulo: "Tienes un vestuario pendiente",
     texto: "Ve a Experiencias → Lencería para verlo."
+  },
+  batalla: {
+    // La batalla naval avisa SOLO cuando te hunden un barco (dec-2026). Las
+    // casillas que te dan no avisan: se ven en el tablero o en el resumen al
+    // abrir Acompañante. Uno por quien manda, como los retos.
+    coleccion: "invitosBatalla",
+    unoSolo: false,
+    titulo: "Te hundieron un barco",
+    texto: "Entra a Acompañante para acomodar el barco nuevo."
   }
 };
 

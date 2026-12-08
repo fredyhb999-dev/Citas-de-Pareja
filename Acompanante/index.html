@@ -49,6 +49,7 @@
     background:var(--card); border:1px solid var(--card-border); }
   .fichaNom{ font-family:'Chakra Petch',sans-serif; font-weight:700; font-size:.92rem;
     color:var(--teal); margin-bottom:6px; }
+  .avisoReto{ font-size:.75rem; line-height:1.4; color:var(--fg-muted); margin-top:8px; }
   .fichaLin{ display:flex; justify-content:space-between; gap:10px;
     font-size:.78rem; color:var(--fg-muted); padding:2px 0; }
   .fichaLin .v{ color:var(--fg); text-align:right; }
@@ -105,6 +106,42 @@
   .acCfgNo{ width:100%; padding:12px; background:none; border:none; cursor:pointer;
     font-family:inherit; font-size:.9rem; text-decoration:underline; color:var(--fg-muted); }
   .acCfgOk:active, .acCfgPeligro:active, .acCfgNo:active{ transform:scale(.97); }
+
+  /* ---------- batalla naval (dic-2026) ----------
+     El tablero se dibuja como TEXTO en un mensaje del chat: por eso la letra de
+     ancho fijo y el `pre`, que es lo unico que mantiene las columnas alineadas.
+     La ventana de acomodo es tactil y tambien nace oculta (regla de la casa). */
+  #extras button:disabled{ opacity:.4; cursor:default; }
+  .msg.mono{ white-space:pre; overflow-x:auto; font-family:'Courier New',ui-monospace,monospace;
+    font-size:.72rem; line-height:1.35; }
+  #modalBatalla{ position:fixed; inset:0; z-index:96; background:rgba(0,0,0,.72);
+    display:none; flex-direction:column; align-items:center; justify-content:center; padding:14px; }
+  .bCaja{ width:100%; max-width:380px; background:var(--card); border:1px solid var(--teal);
+    border-radius:16px; padding:14px; text-align:center; }
+  .bTitulo{ width:fit-content; margin:0 auto; font-family:'Chakra Petch',sans-serif;
+    font-weight:700; font-size:1.05rem; line-height:1.4;
+    background:linear-gradient(90deg, var(--coral), var(--teal));
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .bTexto{ font-size:.8rem; line-height:1.45; color:var(--fg-muted); margin:6px 0 10px; }
+  #bGrid{ display:grid; grid-template-columns:repeat(11, 1fr); gap:2px;
+    background:var(--card-border); padding:2px; border-radius:8px; }
+  #bGrid .bEt{ display:flex; align-items:center; justify-content:center;
+    font-size:.55rem; color:var(--fg-muted); aspect-ratio:1; }
+  #bGrid button{ aspect-ratio:1; border:none; border-radius:3px; padding:0;
+    background:var(--bg); color:transparent; cursor:pointer; }
+  #bGrid button.mio{ background:var(--teal); }
+  #bGrid button.prev{ background:var(--coral); }
+  #bGrid button.mal{ background:var(--rojo); }
+  .bFila{ display:flex; gap:8px; margin-top:10px; }
+  .bFila button{ flex:1; padding:12px; border:none; border-radius:12px; cursor:pointer;
+    font-family:'Inter',sans-serif; font-size:.85rem; }
+  #bGirar{ background:var(--bg-2); color:var(--fg); border:1px solid var(--card-border); }
+  #bPoner{ background:linear-gradient(90deg, var(--coral), var(--teal)); color:var(--bg);
+    font-weight:700; }
+  #bCerrar{ width:100%; margin-top:8px; padding:10px; background:none; border:none;
+    cursor:pointer; font-family:inherit; font-size:.85rem; text-decoration:underline;
+    color:var(--fg-muted); }
+  .bFila button:active, #bCerrar:active{ transform:scale(.97); }
 </style>
 </head>
 <body>
@@ -135,7 +172,7 @@
 <div id="escribiendo"></div>
 
 <div id="extras">
-  <button id="btnIdea" type="button">🎲 Reto picarón</button>
+  <button id="btnIdea" type="button" disabled>🎲 Reto picarón</button>
   <button id="btnPlan" type="button">🌙 Idea de plan</button>
 </div>
 
@@ -160,14 +197,38 @@
   </div>
 </div>
 
+<!-- Ventana de acomodo de la batalla. NACE OCULTA en el HTML (regla de la casa):
+     `#modalBatalla` no lleva `display` en linea y el CSS lo pone en none; el JS
+     lo cambia a flex. El atras del celular la cierra con su paso {batalla:1}. -->
+<div id="modalBatalla">
+  <div class="bCaja">
+    <div class="bTitulo">Acomoda tus barcos</div>
+    <div class="bTexto" id="bTexto">Elige dónde empieza el barco.</div>
+    <div id="bGrid"></div>
+    <div class="bFila">
+      <button id="bGirar" type="button">Girar</button>
+      <button id="bPoner" type="button">Colocar</button>
+    </div>
+    <button id="bCerrar" type="button">Cerrar</button>
+  </div>
+</div>
+
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-app.js";
-import { getFirestore, collection, addDoc, getDoc, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore.js";
+import { getFirestore, collection, addDoc, getDoc, doc, setDoc, serverTimestamp, runTransaction } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore.js";
 import firebaseConfigBase from "../firebase-config.js";
 import { resolverFirebase, cargarUsuarios, baseUrl } from "../config.js";
 import { confirmar, aviso } from "../confirmar.js";
 import { avisarTelegram } from "../telegram.js";
 import { montarFavor } from "../favor.js";
+import { vigilarInvitaciones } from "../pestana.js";
+// Las reglas del juego viven aparte, en batalla.js (raiz). Aqui solo se guarda
+// el estado y se dibuja.
+import {
+  nombreCelda, celdaDe, celdasDeBarco, barcosVacios, estaAcomodado,
+  seEncima, resultadoDeTiro, acomodarTodoAlAzar, barcoAlAzar,
+  dibujarTablero, diaDeHoy
+} from "../batalla.js";
 try{ montarFavor(); }catch(e){}
 
 const CLAVE_LOCAL = "appPareja_quienSoy";
@@ -190,6 +251,9 @@ document.getElementById("texto").placeholder = "Escríbele a " + NOMBRE_AI + "..
 // La recarga al guardar el nombre se CONSERVA a propósito: así el nombre se
 // vuelve a leer desde el almacenamiento y queda igual en toda la pantalla.
 let cfgAbierto = false;
+// La ventana de acomodo de la batalla. Se declara aquí arriba porque el
+// `popstate` de esta página la revisa y tiene que existir antes.
+let bAbierta = false;
 const modalCfg = document.getElementById("modalCfg");
 function abrirCfg(){
   cfgAbierto = true;
@@ -208,6 +272,13 @@ function cerrarCfg(){
 }
 document.getElementById("btnCfgAI").onclick = abrirCfg;
 document.getElementById("btnCierraCfg").onclick = cerrarCfg;
+// Ventana de acomodo de la batalla (los elementos existen desde el HTML).
+document.getElementById("bCerrar").onclick = ()=>cerrarAcomodo();
+document.getElementById("bGirar").onclick = ()=>{
+  bHoriz = !bHoriz;
+  if(bInicio >= 0) elegirInicio(bInicio); else dibujarGrid();
+};
+document.getElementById("bPoner").onclick = ()=>colocarBarco();
 
 // El primer paso de esta página se marca `entrada`, para que el «‹ Volver»
 // sepa cuándo ya no quedan pasos suyos que deshacer (el de la caja de ajustes).
@@ -243,6 +314,13 @@ window.addEventListener("popstate", (e)=>{
   // Una confirmación se cierra con sus botones: el atrás no cierra la caja de
   // ajustes por debajo.
   if(document.querySelector(".cfCapa")){ try{ history.go(1); }catch(err){} return; }
+  // La ventana de acomodo de la batalla guarda su paso: el atrás la cierra y
+  // deja el chat donde estaba (mismo criterio que la caja de ajustes).
+  if(bAbierta){
+    bAbierta = false;
+    document.getElementById("modalBatalla").style.display = "none";
+    return;
+  }
   if(saliendo){
     const esEntrada = !!(e.state && e.state.entrada);
     if(esEntrada || !e.state){
@@ -415,10 +493,10 @@ function guardarHist(){
 // rescatan el bloque aunque no venga perfecto.
 function bloqueRetoBruto(texto){
   const t = String(texto || "");
-  const bloques = t.match(/```[\s\S]*?```/g) || [];
+  const bloques = t.match(/\x60\x60\x60[\s\S]*?\x60\x60\x60/g) || [];
   for(const f of bloques){
     if(/actividad/i.test(f)){
-      const m = /\{[\s\S]*\}/.exec(f.replace(/```/g, ""));
+      const m = /\{[\s\S]*\}/.exec(f.replace(/\x60\x60\x60/g, ""));
       if(m) return m[0];
     }
   }
@@ -472,7 +550,7 @@ function retoDeReserva(texto){
 function textoLimpio(texto){
   let t = String(texto || "");
   // Quita cualquier bloque cercado que sea el del reto.
-  t = t.replace(/```[\s\S]*?```/g, (f)=> /actividad|reto/i.test(f) ? "" : f);
+  t = t.replace(/\x60\x60\x60[\s\S]*?\x60\x60\x60/g, (f)=> /actividad|reto/i.test(f) ? "" : f);
   // Y por si vino sin las tres comillas.
   t = t.replace(/\{[\s\S]*?actividad[\s\S]*?\}/i, "");
   return t.trim();
@@ -487,12 +565,23 @@ function pintar(){
   hist.forEach((m, i)=>{
     const div = document.createElement("div");
     div.className = "msg" + (m.rol === "yo" ? " mio" : "");
+    // Los tableros van en letra de ancho fijo: sin eso las columnas se
+    // desalinean y el tablero no se puede leer.
+    if(m.mono) div.classList.add("mono");
     const a = document.createElement("div");
     a.className = "autor";
     a.innerHTML = m.rol === "yo" ? "Tú" : '<span class="quien">' + NOMBRE_AI + " 💫</span>";
     const t = document.createElement("div");
     t.textContent = m.texto;
     div.appendChild(a); div.appendChild(t);
+    // Botones que pide el juego (por ahora, acomodar los barcos).
+    if(m.rol === "chispa" && m.accion === "acomodar"){
+      const ba = document.createElement("button");
+      ba.className = "btnReto";
+      ba.textContent = "Acomodar mis barcos";
+      ba.onclick = ()=>abrirAcomodo();
+      div.appendChild(ba);
+    }
     if(m.rol === "chispa" && m.reto && !m.retoCreado){
       // El reto DE VERDAD se muestra antes del botón. Antes solo se veía el
       // preámbulo coquetito y el bloque del reto se borraba del mensaje: se
@@ -529,16 +618,23 @@ function pintar(){
       }
       div.appendChild(ficha);
 
-      // SOLO un botón. Ya no hay "Descartar": el reto es para tu pareja, que no
-      // está aquí para rechazarlo. Si tú pudieras devolverlo, dejaría de ser un
-      // reto y sería un menú (decisión de Fredy, oct-2026).
+      // SOLO un botón, y solo con derecho. Ya no hay "Descartar": el reto es
+      // para tu pareja, que no está aquí para rechazarlo, y mandarlo sin
+      // ganárselo era el hueco que se cerró con la batalla (dic-2026).
       const fila = document.createElement("div");
       fila.className = "filaReto";
-      const b = document.createElement("button");
-      b.className = "btnReto";
-      b.textContent = "➕ Mandárselo a tu pareja (" + r.puntos + " pts)";
-      b.onclick = ()=>crearReto(i, b);
-      fila.appendChild(b);
+      if(m.derechoN){
+        const b = document.createElement("button");
+        b.className = "btnReto";
+        b.textContent = "➕ Mandárselo a tu pareja (" + r.puntos + " pts)";
+        b.onclick = ()=>mandarRetoDeJuego(i, b);
+        fila.appendChild(b);
+      }else{
+        const nota = document.createElement("div");
+        nota.className = "avisoReto";
+        nota.textContent = "Los retos se mandan con un derecho ganado en la batalla: hunde un barco y te toca.";
+        fila.appendChild(nota);
+      }
       div.appendChild(fila);
     }
     listaEl.appendChild(div);
@@ -614,6 +710,18 @@ async function enviar(textoDirecto){
   if(!texto || btnEnviar.disabled) return;
   btnEnviar.disabled = true;
   textoEl.value = "";
+  // Antes de la IA: si es una orden del juego («mi tablero», «disparo en B7»),
+  // la ejecuta la app y NO se gasta una llamada. Los botones (textoDirecto) no
+  // pasan por aquí.
+  if(textoDirecto === undefined){
+    let eraJuego = false;
+    try{ eraJuego = await ordenDelJuego(texto); }catch(e){ console.warn("Batalla:", e); }
+    if(eraJuego){
+      btnEnviar.disabled = false;
+      textoEl.focus();
+      return;
+    }
+  }
   hist.push({ rol: "yo", texto });
   guardarHist(); pintar();
   escribiendoEl.textContent = NOMBRE_AI + " está escribiendo…";
@@ -646,39 +754,63 @@ async function enviar(textoDirecto){
   textoEl.focus();
 }
 
-async function crearReto(i, btn){
-  const m = hist[i];
-  if(!m || !m.reto || m.retoCreado) return;
-  btn.disabled = true;
-  try{
-    const firebaseConfig = resolverFirebase(firebaseConfigBase);
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
+// initializeApp se llama UNA sola vez. Antes se inicializaba Firebase en cada
+// envío de reto; con el juego hay muchas más escrituras y volver a inicializar
+// la app con el mismo nombre puede dar error. Esta función devuelve la misma.
+let dbCache = null;
+function baseDeDatos(){
+  if(dbCache) return dbCache;
+  dbCache = getFirestore(initializeApp(resolverFirebase(firebaseConfigBase)));
+  return dbCache;
+}
 
-    // El reto es de la PAREJA, no de quien está en el chat. Así el que lo tiene
-    // no está ahí para escogelo ni rechazarlo, y por eso sigue siendo un reto
-    // y no un menú (decisión de Fredy, oct-2026).
-    const lista = await cargarUsuarios(db, getDoc, doc, []);
-    const pareja = (lista || []).find(u => u && u.id && u.id !== yo.id && !u.invitado)
-                || (lista || []).find(u => u && u.id && u.id !== yo.id);
-    if(!pareja){
-      aviso("No encontré a tu pareja en la app. Agrégala primero.");
-      btn.disabled = false;
-      return;
+/**
+ * Crea el reto en la base y lo avisa. `derechoN` (opcional) es el derecho de la
+ * batalla que se gasta: se quita en la MISMA transacción que crea el reto, para
+ * que un corte de red no deje el reto creado y el derecho vivo (se mandaría dos
+ * veces).
+ */
+async function guardarRetoEnBase(reto, texto, derechoN){
+  const db = baseDeDatos();
+
+  // El reto es de la PAREJA, no de quien está en el chat. Así el que lo tiene
+  // no está ahí para escogerlo ni rechazarlo, y por eso sigue siendo un reto
+  // y no un menú (decisión de Fredy, oct-2026).
+  const lista = await cargarUsuarios(db, getDoc, doc, []);
+  const pareja = (lista || []).find(u => u && u.id && u.id !== yo.id && !u.invitado)
+              || (lista || []).find(u => u && u.id && u.id !== yo.id);
+  if(!pareja) throw new Error("pareja");
+
+  const ahora = new Date();
+  // 48 horas exactas desde que se crea. Son 24 para cumplirlo y 24 para
+  // marcarlo. Los retos normales NO usan esto: siguen con su duración.
+  const fin = new Date(ahora.getTime() + 48 * 3600000);
+  const valor = Math.min(10, Math.max(1, parseInt(reto.puntos, 10) || 5));
+
+  await runTransaction(db, async tx => {
+    // El derecho se gasta aquí, en la misma transacción: o quedan las dos
+    // cosas (reto creado y derecho gastado) o no queda ninguna.
+    if(derechoN){
+      const refEst = refEstado();
+      const snap = await tx.get(refEst);
+      if(!snap.exists()) throw new Error("sinPartida");
+      const est = snap.data();
+      const j = est.jugadores[yo.id];
+      if(!j) throw new Error("sinJugador");
+      j.derechos = (j.derechos || []).filter(d => d.n !== derechoN);
+      if(j.retoEnEspera){
+        j.retoEnEspera = false;
+        j.derechos.push({ n: Date.now(), intentos: 0, reto: null });
+      }
+      tx.set(refEst, est);
+      estadoJuego = est;
     }
-
-    const ahora = new Date();
-    // 48 horas exactas desde que se crea. Son 24 para cumplirlo y 24 para
-    // marcarlo. Los retos normales NO usan esto: siguen con su duración.
-    const fin = new Date(ahora.getTime() + 48 * 3600000);
-    const valor = Math.min(10, Math.max(1, parseInt(m.reto.puntos, 10) || 5));
-
-    await addDoc(collection(db, "retos"), {
-      actividad: m.reto.actividad,
+    tx.set(doc(collection(db, "retos")), {
+      actividad: reto.actividad,
       // El texto completo del reto tal cual lo genero la IA (sin el bloque).
       // Es lo que en Retos/ se muestra debajo del titulo, para que el que lo
       // tiene que cumplir sepa QUE HACER. Solo lo muestran los retos de la IA.
-      descripcion: m.texto || "",
+      descripcion: texto || "",
       // En los retos de la IA `puntosMeta` NO cuenta veces: es el VALOR del
       // reto (qué tan atrevido es), de 1 a 10. Quien lo cumple lo recibe de una
       // vez. Lo decide `ia: true`, que es lo que Retos/ lee para usar la
@@ -692,35 +824,619 @@ async function crearReto(i, btn){
       asignadoPor: { id: yo.id, nombre: yo.nombre },
       vecesAlDia: 1,
       duracionDias: 1,
-      castigo: m.reto.castigo,
-      recompensa: m.reto.recompensa,
+      castigo: reto.castigo,
+      recompensa: reto.recompensa,
       fechaInicio: ahora,
       fechaFin: fin,
       creadoEn: serverTimestamp()
     });
+  });
+
+  // El reto ya esta creado, pero el otro no tiene por que enterarse: solo
+  // aparece si abre Retos/ por su cuenta. Se le avisa por las DOS mitades
+  // (decision de Fredy, oct-2026): Telegram, que es lo unico que llega con la
+  // app cerrada, y el documento de `invitosRetos`, que es lo que prende la
+  // campana de la pestana, suena el bip y saca el cartelito al abrir la app.
+  // OJO: el documento es POR QUIEN MANDA (`invitosRetos/{miId}`), no uno solo.
+  // Con uno solo, si los dos piden un reto, el segundo sobrescribe al primero y
+  // quien lo mandó nunca se entera (se corrigió oct-2026).
+  try{
+    await setDoc(doc(db, "invitosRetos", yo.id), {
+      para: pareja.id,
+      titulo: reto.actividad || "Reto sorpresa",
+      creadoEn: serverTimestamp(),
+      visto: false
+    }, { merge:true });
+  }catch(e){}
+  avisarTelegram("🎲 " + yo.nombre + " te mandó un reto: " + (reto.actividad || "reto sorpresa")
+    + ". Tienes 48 horas.", baseUrl() + "Retos/");
+}
+
+// ============================================================================
+//  BATALLA NAVAL (dic-2026)
+// ----------------------------------------------------------------------------
+//  El juego vive en este chat a propósito: los tiros y los tableros se piden
+//  escribiendo, y la IA solo pone la voz. La app es la que sabe la verdad.
+//
+//  Todo el estado va en UN documento (`batallaEstado/actual`): los dos
+//  tableros, los tiros del día y los derechos. Un solo documento para que cada
+//  tiro se resuelva en una transacción y los dos teléfonos no se pisen.
+//
+//  Avisos: Telegram SOLO al hundir, campana con bip y cartelito, y el resumen
+//  de la IA al abrir. Una casilla que te dan no avisa.
+// ============================================================================
+
+const MAX_TIROS = 5;
+const MAX_DERECHOS = 3;
+const MAX_INTENTOS = 5;
+
+let yoJuego = null;
+let estadoJuego = null;
+let juegoListo = false;
+
+function refEstado(){
+  return doc(baseDeDatos(), "batallaEstado", "actual");
+}
+
+function jugadorNuevo(u){
+  return {
+    nombre: (u && u.nombre) || "",
+    barcos: barcosVacios(),
+    tirosHoy: 0,
+    barcoPendiente: 0,
+    recibidos: {},
+    novedades: [],
+    derechos: [],
+    retoEnEspera: false
+  };
+}
+
+function estadoInicial(){
+  const js = {};
+  js[yo.id] = jugadorNuevo(yo);
+  js[yoJuego.id] = jugadorNuevo(yoJuego);
+  return { dia: diaDeHoy(), creadoEn: Date.now(), jugadores: js };
+}
+
+function miJugador(){
+  return (estadoJuego && estadoJuego.jugadores) ? estadoJuego.jugadores[yo.id] : null;
+}
+function suJugador(){
+  return (estadoJuego && estadoJuego.jugadores) ? estadoJuego.jugadores[yoJuego.id] : null;
+}
+function misDerechos(){
+  const j = miJugador();
+  return (j && j.derechos) || [];
+}
+// Siempre se usa el más antiguo: también es el que se manda obligado cuando
+// hay 3 guardados y se hunde otro barco.
+function derechoParaPedir(){
+  const ds = misDerechos();
+  return ds.length ? ds[0] : null;
+}
+
+async function cargarJuego(){
+  const db = baseDeDatos();
+  const lista = await cargarUsuarios(db, getDoc, doc, []);
+  yoJuego = (lista || []).find(u => u && u.id && u.id !== yo.id && !u.invitado)
+          || (lista || []).find(u => u && u.id && u.id !== yo.id) || null;
+  if(!yoJuego) return false;
+  const snap = await getDoc(refEstado());
+  if(snap.exists()){
+    estadoJuego = snap.data();
+  }else{
+    const ini = estadoInicial();
+    await setDoc(refEstado(), ini, { merge:true });
+    estadoJuego = ini;
+  }
+  return true;
+}
+
+// Al cambiar el día: 5 tiros otra vez y los barcos pendientes se acomodan al
+// azar en cuanto cualquiera de los dos abra el juego.
+async function asegurarDia(){
+  const hoy = diaDeHoy();
+  if(estadoJuego && estadoJuego.dia === hoy) return;
+  await runTransaction(baseDeDatos(), async tx => {
+    const snap = await tx.get(refEstado());
+    if(!snap.exists()) return;
+    const est = snap.data();
+    if(est.dia === hoy){ estadoJuego = est; return; }
+    const js = est.jugadores || {};
+    for(const id in js){
+      const j = js[id];
+      j.tirosHoy = 0;
+      if(j.barcoPendiente){
+        const nuevo = barcoAlAzar(j.barcos || [], j.barcoPendiente);
+        if(nuevo){
+          j.barcos = (j.barcos || []).concat([nuevo]);
+          j.novedades = (j.novedades || []).concat([{ tipo:"auto", tamano:nuevo.tamano, en:Date.now() }]);
+          j.barcoPendiente = 0;
+        }
+      }
+      // Si nunca acomodó nada, se le acomodan todos: el juego no puede quedarse
+      // trabado por un tablero vacío.
+      if(!(j.barcos || []).some(estaAcomodado)){
+        const llenos = acomodarTodoAlAzar(j.barcos || barcosVacios());
+        if(llenos){
+          j.barcos = llenos;
+          j.novedades = (j.novedades || []).concat([{ tipo:"auto", tamano:0, en:Date.now() }]);
+        }
+      }
+    }
+    est.dia = hoy;
+    tx.set(refEstado(), est);
+    estadoJuego = est;
+  });
+}
+
+// Un tiro completo, revisado y aplicado en una transacción.
+async function tirarEn(celda){
+  let salida = null;
+  try{
+    await asegurarDia();
+    await runTransaction(baseDeDatos(), async tx => {
+    const snap = await tx.get(refEstado());
+    if(!snap.exists()){ salida = { error:"partida" }; return; }
+    const est = snap.data();
+    const mio = est.jugadores[yo.id];
+    const otro = est.jugadores[yoJuego.id];
+    if(!mio || !otro){ salida = { error:"partida" }; return; }
+    if(est.dia !== diaDeHoy()){ salida = { error:"dia" }; return; }
+    if(mio.barcoPendiente){ salida = { error:"acomodar" }; return; }
+    if(!(mio.barcos || []).some(estaAcomodado)){ salida = { error:"acomodar" }; return; }
+    if(mio.retoEnEspera){ salida = { error:"reto" }; return; }
+    if((mio.tirosHoy || 0) >= MAX_TIROS){ salida = { error:"tiros" }; return; }
+    const rec = otro.recibidos || (otro.recibidos = {});
+    if(rec[celda]){ salida = { error:"repetido" }; return; }
+
+    const res = resultadoDeTiro(otro.barcos || [], rec, celda);
+    mio.tirosHoy = (mio.tirosHoy || 0) + 1;
+
+    let tamano = 0;
+    let retoForzado = false;
+    if(res === "hundido"){
+      const barco = (otro.barcos || []).find(b => b && b.hundido && b.celdas.indexOf(celda) >= 0);
+      if(barco){
+        tamano = barco.tamano;
+        otro.barcos = (otro.barcos || []).filter(b => b !== barco);
+        otro.barcoPendiente = barco.tamano;
+      }
+      mio.derechos = mio.derechos || [];
+      if(mio.derechos.length < MAX_DERECHOS){
+        mio.derechos.push({ n: Date.now(), intentos: 0, reto: null });
+      }else{
+        // Los 3 guardados ya estaban: el nuevo espera y se obliga a mandar el
+        // más antiguo antes de seguir disparando.
+        mio.retoEnEspera = true;
+        retoForzado = true;
+      }
+    }
+
+    const nov = { tipo:res, celda, en:Date.now() };
+    if(tamano) nov.tamano = tamano;
+    otro.novedades = (otro.novedades || []).concat([nov]);
+
+    tx.set(refEstado(), est);
+    estadoJuego = est;
+    salida = { res, celda, tamano, retoForzado, quedan: MAX_TIROS - mio.tirosHoy };
+    });
+  }catch(e){
+    console.warn("Tiro:", e);
+    return { error:"red" };
+  }
+  return salida || { error:"red" };
+}
+
+function pushMensaje(mensaje){
+  hist.push(mensaje);
+  guardarHist();
+  pintar();
+}
+
+const DICHO_TIRO = { agua:"agua 💧", tocado:"¡tocado! 💥", hundido:"¡hundido! 🔥" };
+
+async function hacerTiro(celda){
+  const r = await tirarEn(celda);
+  if(r.error){
+    const textos = {
+      partida: "No encontré la partida. Vuelve a abrir Acompañante.",
+      red: "No pude conectar. Revisa tu internet e inténtalo otra vez.",
+      dia: "Cambió el día. Inténtalo otra vez.",
+      acomodar: "Primero acomoda tus barcos: escribe «acomodar».",
+      reto: "Tienes 3 retos guardados: manda el más antiguo antes de seguir disparando.",
+      tiros: "Ya usaste tus 5 tiros de hoy. Mañana te doy otros 5.",
+      repetido: "Ya disparaste en " + nombreCelda(celda) + "."
+    };
+    pushMensaje({ rol:"chispa", texto: textos[r.error] || "No se pudo disparar." });
+    return;
+  }
+  let texto = "Disparo en " + nombreCelda(celda) + ": " + (DICHO_TIRO[r.res] || r.res) + ".";
+  texto += " Te quedan " + r.quedan + (r.quedan === 1 ? " tiro" : " tiros") + " hoy.";
+  pushMensaje({ rol:"chispa", texto });
+  actualizarBotonReto();
+
+  if(r.res === "hundido"){
+    if(r.tamano) pushMensaje({ rol:"chispa", texto:"🔥 Hundiste su barco de " + r.tamano + ". Te ganaste un Reto picarón." });
+    if(r.retoForzado) pushMensaje({ rol:"chispa", texto:"Ya tenías 3 guardados: antes de seguir, manda el más antiguo." });
+    avisarDelHundido(r.tamano);
+  }
+}
+
+// Al hundir: Telegram (lo único que llega con la app cerrada) y el documento
+// que enciende la campana, el bip y el cartelito.
+async function avisarDelHundido(tamano){
+  const db = baseDeDatos();
+  try{
+    await setDoc(doc(db, "invitosBatalla", yo.id), {
+      para: yoJuego.id,
+      titulo: "Te hundieron un barco",
+      aviso: (yo.nombre || "Tu pareja") + " te hundió el barco de " + tamano + ". Acomódalo en Acompañante.",
+      creadoEn: serverTimestamp(),
+      visto: false
+    }, { merge:true });
+  }catch(e){}
+  avisarTelegram("💥 " + (yo.nombre || "Tu pareja") + " te hundió el barco de " + tamano
+    + ". Acomódalo en Acompañante.", baseUrl() + "Acompanante/");
+}
+
+// El botón del dado se ve SIEMPRE (decisión de Fredy) y se apaga cuando no hay
+// derecho o cuando ya se gastaron los 5 intentos.
+function actualizarBotonReto(){
+  const btn = document.getElementById("btnIdea");
+  const d = derechoParaPedir();
+  btn.disabled = !(juegoListo && d && (d.intentos || 0) < MAX_INTENTOS);
+}
+
+// ¿El mensaje es una orden del juego? Si sí, la ejecuta y devuelve true.
+async function ordenDelJuego(texto){
+  if(!juegoListo) return false;
+  const t = String(texto || "").trim();
+  const bajo = t.toLowerCase();
+
+  if(/^(mi tablero|ver mi tablero|tablero|como va|cómo va)$/.test(bajo)){
+    hist.push({ rol:"yo", texto:t });
+    const j = miJugador();
+    pushMensaje({ rol:"chispa", mono:true,
+      texto:"Tu tablero:\n" + dibujarTablero(j ? j.barcos : [], j ? j.recibidos : {}, "mio") });
+    return true;
+  }
+  if(/^(mis tiros|ver mis tiros|lo que he disparado)$/.test(bajo)){
+    hist.push({ rol:"yo", texto:t });
+    const s = suJugador();
+    pushMensaje({ rol:"chispa", mono:true,
+      texto:"Tus tiros:\n" + dibujarTablero(s ? s.barcos : [], s ? s.recibidos : {}, "tiros") });
+    return true;
+  }
+  if(/^(acomodar|acomodar barcos|poner barcos|colocar barcos)$/.test(bajo)){
+    hist.push({ rol:"yo", texto:t });
+    guardarHist();
+    pintar();
+    abrirAcomodo();
+    return true;
+  }
+
+  // "Disparo en B7", "tiro B7", "voy a tirar en b7" o solo "B7".
+  const conVerbo = /(?:dispar\w*|tir\w*|atac\w*|voy a (?:tirar|disparar))(?:\s+(?:en|a|a la|al))?\s+([a-j])\s*(10|[1-9])\b/i.exec(t);
+  const solo = /^\s*([a-j])\s*(10|[1-9])\s*$/i.exec(t);
+  const m = conVerbo || solo;
+  if(m){
+    const celda = celdaDe(m[1] + m[2]);
+    if(celda < 0) return false;
+    hist.push({ rol:"yo", texto:t });
+    guardarHist();
+    pintar();
+    // Se pregunta ANTES de gastar: con 5 tiros al día, un tecleo malo cuesta.
+    const ok = await confirmar({
+      titulo: "¿Disparo en " + nombreCelda(celda) + "?",
+      texto: "Gasta uno de tus tiros de hoy.",
+      ok: "Disparar"
+    });
+    if(ok) await hacerTiro(celda);
+    return true;
+  }
+  return false;
+}
+
+// Pide un reto con la IA para el derecho más antiguo. Cada intento se guarda
+// en la base, para que no se pierda si se cierra la app.
+async function pedirRetoDeJuego(){
+  const d = derechoParaPedir();
+  if(!juegoListo || !d){ aviso("Todavía no has hundido un barco."); return; }
+  if((d.intentos || 0) >= MAX_INTENTOS){
+    aviso("Ya no te quedan intentos: manda el reto que tienes.");
+    return;
+  }
+  if(!llave){ aviso("Primero pon tu llave de la IA."); return; }
+
+  document.getElementById("btnIdea").disabled = true;
+  hist.push({ rol:"yo", texto:"🎲 Reto picarón" });
+  guardarHist();
+  pintar();
+  escribiendoEl.textContent = NOMBRE_AI + " está escribiendo…";
+  escribiendoEl.style.display = "block";
+  try{
+    const resp = await llamarAI(NOMBRE_AI + pedirAlAzar(PEDIROS_RETO));
+    const reto = extraerReto(resp) || retoDeReserva(resp);
+    if(!reto) throw new Error("sinReto");
+
+    let usado = null;
+    await runTransaction(baseDeDatos(), async tx => {
+      const snap = await tx.get(refEstado());
+      if(!snap.exists()) throw new Error("sinPartida");
+      const est = snap.data();
+      const j = est.jugadores[yo.id];
+      const lista = (j.derechos || []);
+      const dd = lista[0];
+      if(!dd || (dd.intentos || 0) >= MAX_INTENTOS) throw new Error("sinDerecho");
+      dd.intentos = (dd.intentos || 0) + 1;
+      dd.reto = reto;
+      usado = { n: dd.n, intentos: dd.intentos };
+      tx.set(refEstado(), est);
+      estadoJuego = est;
+    });
+    hist.push({
+      rol:"chispa",
+      texto: textoLimpio(resp),
+      reto,
+      derechoN: usado.n,
+      intentos: usado.intentos
+    });
+    guardarHist();
+  }catch(e){
+    console.error("Reto de batalla:", e);
+    hist.push({ rol:"chispa", texto:"Se me fue la señal 🙈 ¿Lo intentamos otra vez?" });
+    guardarHist();
+  }
+  escribiendoEl.style.display = "none";
+  actualizarBotonReto();
+  pintar();
+  textoEl.focus();
+}
+
+async function mandarRetoDeJuego(i, btn){
+  const m = hist[i];
+  if(!m || !m.reto || m.retoCreado) return;
+  btn.disabled = true;
+  try{
+    await guardarRetoEnBase(m.reto, m.texto, m.derechoN);
     m.retoCreado = true;
-    guardarHist(); pintar();
-    // El reto ya esta creado, pero el otro no tiene por que enterarse: solo
-    // aparece si abre Retos/ por su cuenta. Se le avisa por las DOS mitades
-    // (decision de Fredy, oct-2026): Telegram, que es lo unico que llega con la
-    // app cerrada, y el documento de `invitosRetos`, que es lo que prende la
-    // campana de la pestana, suena el bip y saca el cartelito al abrir la app.
-    // OJO: el documento es POR QUIEN MANDA (`invitosRetos/{miId}`), no uno solo.
-    // Con uno solo, si los dos piden un reto, el segundo sobrescribe al primero y
-    // quien lo mandó nunca se entera (se corrigió oct-2026).
-    try{
-      await setDoc(doc(db, "invitosRetos", yo.id), {
-        para: pareja.id,
-        titulo: m.reto.actividad || "Reto sorpresa",
-        creadoEn: serverTimestamp(),
-        visto: false
-      }, { merge:true });
-    }catch(e){}
-    avisarTelegram("🎲 " + yo.nombre + " te mandó un reto: " + (m.reto.actividad || "reto sorpresa")
-      + ". Tienes 48 horas.", baseUrl() + "Retos/");
+    guardarHist();
+    actualizarBotonReto();
+    pintar();
   }catch(e){
     btn.disabled = false;
-    aviso("No se pudo crear. Revisa tu conexión.");
+    aviso("No se pudo mandar. Revisa tu conexión.");
+  }
+}
+
+// ---------- el acomodo táctil ----------
+let bHoriz = true, bInicio = -1, bTam = 0, bNuevo = false;
+
+function barcoPorAcomodar(){
+  const j = miJugador();
+  if(!j) return null;
+  if(j.barcoPendiente) return { tamano:j.barcoPendiente, nuevo:true };
+  const vacio = (j.barcos || []).find(b => !estaAcomodado(b));
+  if(vacio) return { tamano:vacio.tamano, nuevo:false };
+  return null;
+}
+
+function casillasOcupadas(){
+  const j = miJugador();
+  const s = new Set();
+  (j ? j.barcos : []).forEach(b => (b.celdas || []).forEach(c => s.add(c)));
+  return s;
+}
+
+function dibujarGrid(){
+  const g = document.getElementById("bGrid");
+  g.innerHTML = "";
+  const letras = "ABCDEFGHIJ";
+  const esquina = document.createElement("div");
+  esquina.className = "bEt";
+  g.appendChild(esquina);
+  for(const l of letras){
+    const d = document.createElement("div");
+    d.className = "bEt";
+    d.textContent = l;
+    g.appendChild(d);
+  }
+
+  const ocupadas = casillasOcupadas();
+  const prev = new Set();
+  let prevMal = false;
+  if(bInicio >= 0){
+    const celdas = celdasDeBarco(bInicio, bTam, bHoriz);
+    if(celdas){
+      celdas.forEach(c => prev.add(c));
+      prevMal = celdas.some(c => ocupadas.has(c));
+    }else{
+      prevMal = true;
+    }
+  }
+
+  for(let f = 0; f < 10; f++){
+    const et = document.createElement("div");
+    et.className = "bEt";
+    et.textContent = String(f + 1);
+    g.appendChild(et);
+    for(let c = 0; c < 10; c++){
+      const i = f * 10 + c;
+      const b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("aria-label", nombreCelda(i));
+      if(ocupadas.has(i)) b.className = "mio";
+      if(prev.has(i)) b.className = prevMal ? "mal" : "prev";
+      b.onclick = ()=>elegirInicio(i);
+      g.appendChild(b);
+    }
+  }
+}
+
+function elegirInicio(i){
+  bInicio = i;
+  dibujarGrid();
+  const celdas = celdasDeBarco(bInicio, bTam, bHoriz);
+  const ocupadas = casillasOcupadas();
+  const t = document.getElementById("bTexto");
+  if(!celdas) t.textContent = "Ahí no cabe el barco: elige otra casilla o gíralo.";
+  else if(celdas.some(c => ocupadas.has(c))) t.textContent = "Ahí se encima con otro barco: elige otra casilla.";
+  else t.textContent = "Barco de " + bTam + " " + (bHoriz ? "horizontal" : "vertical") + ": "
+    + celdas.map(nombreCelda).join(" → ");
+}
+
+function abrirAcomodo(){
+  if(!juegoListo){ aviso("Espera un momento: estoy cargando la partida."); return; }
+  if(bAbierta) return;
+  const p = barcoPorAcomodar();
+  if(!p){ aviso("Ya tienes todos tus barcos acomodados."); return; }
+  bTam = p.tamano;
+  bNuevo = p.nuevo;
+  bHoriz = true;
+  bInicio = -1;
+  bAbierta = true;
+  document.getElementById("modalBatalla").style.display = "flex";
+  // Paso propio del historial: el atrás cierra la ventana y deja el chat donde
+  // está (mismo patrón que la caja de ajustes).
+  try{ history.pushState({ batalla:1 }, ""); }catch(e){}
+  document.getElementById("bTexto").textContent = "Barco de " + bTam
+    + (bNuevo ? " (el nuevo). " : ". ") + "Elige dónde empieza.";
+  dibujarGrid();
+}
+
+function cerrarAcomodo(){
+  if(!bAbierta) return;
+  bAbierta = false;
+  document.getElementById("modalBatalla").style.display = "none";
+  try{ history.back(); }catch(e){}
+}
+
+async function colocarBarco(){
+  if(bInicio < 0){ aviso("Elige dónde empieza el barco."); return; }
+  const celdas = celdasDeBarco(bInicio, bTam, bHoriz);
+  if(!celdas){ aviso("Ahí no cabe. Gíralo o elige otra casilla."); return; }
+  if(seEncima((miJugador() || {}).barcos || [], celdas)){ aviso("Se encima con otro barco."); return; }
+
+  const eraNuevo = bNuevo;
+  const btn = document.getElementById("bPoner");
+  btn.disabled = true;
+  try{
+    await runTransaction(baseDeDatos(), async tx => {
+      const snap = await tx.get(refEstado());
+      if(!snap.exists()) throw new Error("sinPartida");
+      const est = snap.data();
+      const jj = est.jugadores[yo.id];
+      if(!jj) throw new Error("sinJugador");
+      if(seEncima(jj.barcos || [], celdas)) throw new Error("encima");
+      if(bNuevo){
+        if(jj.barcoPendiente !== bTam) throw new Error("cambio");
+        jj.barcos = (jj.barcos || []).concat([{ tamano:bTam, celdas, hundido:false }]);
+        jj.barcoPendiente = 0;
+      }else{
+        const b = (jj.barcos || []).find(x => !estaAcomodado(x));
+        if(!b || b.tamano !== bTam) throw new Error("cambio");
+        b.celdas = celdas;
+        b.hundido = false;
+      }
+      tx.set(refEstado(), est);
+      estadoJuego = est;
+    });
+    bInicio = -1;
+    const p = barcoPorAcomodar();
+    if(p){
+      bTam = p.tamano;
+      bNuevo = p.nuevo;
+      bHoriz = true;
+      document.getElementById("bTexto").textContent = "¡Listo! Ahora el barco de " + bTam + ". Elige dónde empieza.";
+      dibujarGrid();
+    }else{
+      pushMensaje({ rol:"chispa", texto: eraNuevo
+        ? "Listo: tu barco nuevo está acomodado."
+        : "Listo: tus barcos están acomodados. Escribe «mi tablero» para verlos o «disparo en B7» para atacar." });
+      cerrarAcomodo();
+    }
+  }catch(e){
+    console.warn("Acomodo:", e);
+    aviso("No se pudo colocar. Vuelve a intentarlo.");
+  }
+  btn.disabled = false;
+}
+
+// ---------- el resumen de la IA al abrir ----------
+async function limpiarNovedades(corte){
+  try{
+    await runTransaction(baseDeDatos(), async tx => {
+      const snap = await tx.get(refEstado());
+      if(!snap.exists()) return;
+      const est = snap.data();
+      const jj = est.jugadores[yo.id];
+      if(!jj) return;
+      jj.novedades = (jj.novedades || []).filter(n => (n.en || 0) > corte);
+      tx.set(refEstado(), est);
+      estadoJuego = est;
+    });
+  }catch(e){}
+}
+
+async function contarNovedades(){
+  const j = miJugador();
+  const nov = (j && j.novedades) ? j.novedades.slice() : [];
+  if(!nov.length) return;
+  const corte = Math.max(...nov.map(n => n.en || 0));
+
+  const partes = [];
+  nov.forEach(n => {
+    if(n.tipo === "tocado") partes.push("te dieron en " + nombreCelda(n.celda));
+    else if(n.tipo === "hundido") partes.push("te hundieron un barco de " + n.tamano + " (última casilla " + nombreCelda(n.celda) + ")");
+    else if(n.tipo === "auto") partes.push(n.tamano ? "te acomodaron solo el barco de " + n.tamano : "te acomodaron los barcos solos");
+  });
+
+  // Solo los tiros fallidos en mi contra no se cuentan: el juego no avisa de eso.
+  if(!partes.length){ await limpiarNovedades(corte); return; }
+
+  let texto = "";
+  if(llave){
+    try{
+      const resp = await llamarAI("(Juego de batalla naval. Novedades para mí: " + partes.join("; ")
+        + ". Cuéntamelo tú, en tu tono, en dos o tres frases. No inventes nada más.)");
+      texto = textoLimpio(resp);
+    }catch(e){ texto = ""; }
+  }
+  if(!texto) texto = "Novedades de la batalla: " + partes.join("; ") + ".";
+  pushMensaje({ rol:"chispa", texto });
+  await limpiarNovedades(corte);
+}
+
+async function iniciarJuego(){
+  try{
+    if(!llave) return;
+    const ok = await cargarJuego();
+    if(!ok) return;
+    await asegurarDia();
+    juegoListo = true;
+    actualizarBotonReto();
+
+    try{ vigilarInvitaciones(baseDeDatos(), { tipo:"batalla", esEsta:true }); }catch(e){}
+
+    await contarNovedades();
+
+    if(barcoPorAcomodar() && !hist.some(m => m && m.accion === "acomodar")){
+      pushMensaje({ rol:"chispa", texto:"Antes de disparar, acomoda tus barcos.", accion:"acomodar" });
+    }
+    if(miJugador() && miJugador().retoEnEspera){
+      pushMensaje({ rol:"chispa", texto:"Tienes 3 retos guardados: manda el más antiguo antes de volver a disparar." });
+    }
+    // Si se perdió la ficha (se vació el chat), el reto del quinto intento se
+    // vuelve a mostrar: si no, el dado queda apagado y no habría forma de mandarlo.
+    const d = derechoParaPedir();
+    if(d && (d.intentos || 0) >= MAX_INTENTOS && d.reto
+       && !hist.some(m => m && m.derechoN === d.n)){
+      pushMensaje({ rol:"chispa", texto:"Te quedaste en el quinto intento: manda este reto.",
+        reto:d.reto, derechoN:d.n, intentos:d.intentos });
+    }
+  }catch(e){
+    console.warn("Batalla:", e);
   }
 }
 
@@ -751,13 +1467,17 @@ const PEDIROS_PLAN = [
 
 const pedirAlAzar = (lista)=> lista[Math.floor(Math.random() * lista.length)];
 
-document.getElementById("btnIdea").onclick = ()=>enviar(NOMBRE_AI + pedirAlAzar(PEDIROS_RETO));
+// El dado de la barra ya no pide un reto suelto: solo sirve para el derecho
+// ganado en la batalla (se apaga cuando no hay derecho o ya no hay intentos).
+document.getElementById("btnIdea").onclick = ()=>pedirRetoDeJuego();
 document.getElementById("btnPlan").onclick = ()=>enviar(NOMBRE_AI + pedirAlAzar(PEDIROS_PLAN));
 if(!hist.length && llave){
   hist.push({ rol: "chispa", texto: "Hola, soy " + NOMBRE_AI + " 💋 ¿De qué tienes ganas de hablar hoy?" });
   guardarHist();
 }
 pintar();
+// El juego arranca solo (no bloquea el chat si falla: todo va con try dentro).
+iniciarJuego();
 
 // El «‹ Volver» deshace el paso (como el atrás del celular) en vez de abrir
 // otra copia del menú; si se abrió directa, cae a la dirección fija.

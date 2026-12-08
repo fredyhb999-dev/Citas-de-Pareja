@@ -23,6 +23,7 @@ Es el diario: cuenta cómo se llegó a lo de hoy, no lo que manda. Si contradice
 | `General/Modales.md` | Registro de ventanas emergentes y cómo las cierra el atrás | Solo si la tarea toca un modal o una ventana emergente |
 | `General/Centro-Adquisiciones.md` | El Centro: deseos, tienda y pedidos | Solo si la tarea toca `Retos/centro.html` |
 | `General/IA-Acompanante.md` | `Acompanante/`: el tono de la IA, los ajustes y los retos que propone | Solo si la tarea toca `Acompanante/` o los retos de la IA |
+| `General/Batalla-Naval.md` | El juego de la batalla naval del chat y los retos que se ganan jugando | Solo si la tarea toca ese juego |
 | `General/Campana-Pestana.md` | `pestana.js`: campana, bip y cartelito (Chat y Retos) | Solo si la tarea toca los avisos de la campana |
 | `General/Recordatorio.md` | El recordatorio de la mañana (GitHub Actions + Telegram) | Solo si la tarea toca el recordatorio |
 | `General/Catalogo-Lenceria.md` | Catálogo de lencería: prendas, planes, pedidos y fotos | Solo si la tarea toca la lencería |

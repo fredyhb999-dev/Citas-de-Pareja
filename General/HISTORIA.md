@@ -1565,3 +1565,6 @@ de que el repaso se hizo.
   campana, cartelito y pancarta; y “Cumplida” lo aprieta quien está en el chat,
   sin esperar aceptación. Queda pendiente quitar el botón “🎲 Reto picarón” y
   decidir la condición o juego del chat que desbloquea el envío automático.
+- **El botón libre de retos se cerró (dic-2026).** La batalla naval da el derecho:
+  el 🎲 está apagado sin derecho y los retos pedidos por chat ya no se mandan.
+  El juego y sus reglas están en `General/Batalla-Naval.md`.

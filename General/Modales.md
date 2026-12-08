@@ -71,6 +71,7 @@ cierra con el atrás o el atrás se ignora.
 | Lencería | `#lupa` | Interna (vestidor/prendas) | **Se ignora** | `modalAbierto` |
 | Lencería | `#datos` (exportar/importar) | Interna (config) | **Se ignora** | `modalAbierto` |
 | Acompañante | `#modalCfg` | Interna (paso `{cfg:1}`) | **Cierra** | `popstate` (paso) |
+| Acompañante | `#modalBatalla` (acomodar los barcos) | Base (el chat) | **Cierra** | `bAbierta` + paso `{batalla:1}` |
 | Diablitos | `#pantallaCfg` | Interna (paso `{cfg:1}`) | **Cierra** | `popstate` (paso) |
 | Panel/Castigos | `#modalDetalle` | Base | **Cierra** | `detalleHist` |
 

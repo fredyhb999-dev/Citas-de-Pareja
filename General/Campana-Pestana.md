@@ -118,6 +118,15 @@ colección).
 > No se cambia: los retos siguen todos en `Retos/` y el Telegram llega por cada
 > uno; lo único que se pierde es el cartelito de la campana del anterior.
 
+### La batalla naval también usa la campana (dic-2026)
+
+El juego de `Acompañante/` avisa **solo cuando te hunden un barco**: Telegram y
+campana con bip y cartelito. Las casillas que te dan **no** avisan (se ven en el
+tablero o en el resumen al abrir). El documento es `invitosBatalla/{idDeQuienHunde}`
+y `pestana.js` tiene el tipo `batalla` (`unoSolo: false`, como los retos). Se
+vigila en `index.html` y en `Acompañante/` (ahí con `esEsta: true`, porque el
+resumen ya lo cuenta). Detalle del juego en `General/Batalla-Naval.md`.
+
 ### La campana se apaga SOLO si la pantalla se mostró de verdad (corregido oct-2026)
 
 `Retos/index.html` llamaba a `vigilarRetos(db, {esEsta:true})` al arrancar. Pero

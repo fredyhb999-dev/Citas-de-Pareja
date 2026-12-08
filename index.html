@@ -693,6 +693,9 @@ function mostrarMenu(nombre){
   try{
     vigilarInvitaciones(dbActual());
     vigilarRetos(dbActual());
+    // La batalla naval avisa SOLO al hundir un barco (dic-2026). Con `esEsta`
+    // apagado, en el menú sale el cartelito; en Acompañante se marca vista.
+    vigilarInvitaciones(dbActual(), { tipo: "batalla" });
     // Los avisos de Favores Express NO se prenden aqui: los prende `montarFavor()`
     // abajo, para que funcione igual en TODAS las pantallas (oct-2026).
   }catch(e){}

@@ -48,11 +48,11 @@ necesitan los dos lados; no debe copiarse en cada archivo.
 - **Quién aprieta “Cumplida”:** el que está en el chat, que es quien mandó el
   reto. El que lo cumple es la pareja. No hay que esperar una aceptación.
 
-**Pendiente — el botón “🎲 Reto picarón”:** es **temporal, para pruebas**. La
-idea es quitarlo, porque hoy permite mandar retos con demasiada facilidad. Falta
-decidir qué **condición o juego dentro del chat** hace que la persona se gane el
-derecho de que el acompañante de IA mande el reto automáticamente a la pareja.
-Mientras tanto, el botón se queda como está.
+**El botón “🎲 Reto picarón” ya no es libre (dic-2026):** solo se usa con un
+**derecho ganado en la batalla naval**, y se apaga cuando no hay derecho o se
+acabaron los 5 intentos. Los retos que la IA proponga en la conversación se pueden
+leer, pero **no se mandan sin derecho**. El juego está en
+`General/Batalla-Naval.md`.
 
 **Por qué el reto es del otro:** el reto que escoge uno mismo no es un reto, es un
 menú (Fredy: *"eso le quita todo el significado a reto"*). Por eso el dueño del

@@ -82,7 +82,7 @@ busca una función. Aquí se encuentra la zona y el nombre, y se va directo a la
 
 ---
 
-## `index.html` — 2,929 líneas (pantalla inicial)
+## `index.html` — 2,932 líneas (pantalla inicial)
 
 **Documento de detalle:** `General/Pantallas.md` y `General/Usuarios.md`
 
@@ -91,17 +91,17 @@ busca una función. Aquí se encuentra la zona y el nombre, y se va directo a la
 
 | Para... | Función | Línea |
 |---|---|---|
-| Mostrar el menú y sus dos botones de esquina | `mostrarMenu()` / `verMenu()` | 666 / 1383 |
-| Dibujar las tarjetas del catálogo | `tarjetaPack()` / `renderPacks()` / `renderPacksDeVerdad()` | 764 / 800 / 826 |
-| Punto del carrito | `actualizarPuntoCarrito()` | 933 |
-| Submenús: hash, abrir y cerrar | `hashActual()` / `abrirSegunHash()` / `abrirSub()` / `cerrarSub()` | 1403 / 1407 / 1415 / 1425 |
-| Cada submenú | `abrirExp()` / `abrirJuegos()` / `abrirRetos()` / `abrirCom()` | 1432 / 1449 / 1460 / 1482 |
-| Engrane: abrir, cerrar, cambiar usuario | `mostrarGear()` / `cerrarGear()` / `abrirCambiarUsu()` | 2533 / 2545 / 2553 |
-| Telegram | `pintarTelegram()` | 2621 |
-| Usuarios: anatomía y lista | `pintarInvUsuarios()` / `guardarAnatomiaUsuario()` / `abrirEdUsuarios()` | 1546 / 1521 / 2304 |
-| Puntos e historial de movimientos | `abrirPuntos()` / `abrirHistorial()` | 1651 / 1688 |
-| Propuestas de precios: pintar, abrir, aceptar, rechazar | `pintarPropuestas()` / `abrirPropuestas()` / `aceptarPropuesta()` / `rechazarPropuesta()` | 2008 / 2081 / 2116 / 2168 |
-| Invitado: volver solo y escanear QR | `volverSiInvitadoSinPartida()` / `iniciarScan()` | 1201 / 1336 |
+| Mostrar el menú y sus dos botones de esquina | `mostrarMenu()` / `verMenu()` | 666 / 1386 |
+| Dibujar las tarjetas del catálogo | `tarjetaPack()` / `renderPacks()` / `renderPacksDeVerdad()` | 767 / 803 / 829 |
+| Punto del carrito | `actualizarPuntoCarrito()` | 936 |
+| Submenús: hash, abrir y cerrar | `hashActual()` / `abrirSegunHash()` / `abrirSub()` / `cerrarSub()` | 1406 / 1410 / 1418 / 1428 |
+| Cada submenú | `abrirExp()` / `abrirJuegos()` / `abrirRetos()` / `abrirCom()` | 1435 / 1452 / 1463 / 1485 |
+| Engrane: abrir, cerrar, cambiar usuario | `mostrarGear()` / `cerrarGear()` / `abrirCambiarUsu()` | 2536 / 2548 / 2556 |
+| Telegram | `pintarTelegram()` | 2624 |
+| Usuarios: anatomía y lista | `pintarInvUsuarios()` / `guardarAnatomiaUsuario()` / `abrirEdUsuarios()` | 1549 / 1524 / 2307 |
+| Puntos e historial de movimientos | `abrirPuntos()` / `abrirHistorial()` | 1654 / 1691 |
+| Propuestas de precios: pintar, abrir, aceptar, rechazar | `pintarPropuestas()` / `abrirPropuestas()` / `aceptarPropuesta()` / `rechazarPropuesta()` | 2011 / 2084 / 2119 / 2171 |
+| Invitado: volver solo y escanear QR | `volverSiInvitadoSinPartida()` / `iniciarScan()` | 1204 / 1339 |
 
 ---
 
@@ -467,32 +467,32 @@ volverTiendaReinstalar(983)
 ### `index.html`
 
 ```
-abrirCambiarUsu(2553) · abrirCom(1482) · abrirEdUsuarios(2304) · abrirExp(1432)
-abrirHistorial(1688) · abrirJuegos(1449) · abrirPanelUsuarios(2729) · abrirPropuestas(2081)
-abrirPuntos(1651) · abrirRetos(1460) · abrirSegunHash(1407) · abrirSub(1415)
-aceptarPropuesta(2116) · actualizarAvisoPropuestas(1928) · actualizarPuntoCarrito(933)
-adminId(1114) · agregarFila(1042) · aplicar(1303) · armarFilas(1037)
-cancelarPropuesta(2191) · cerrar(2273) · cerrarCom(1490) · cerrarEdUsuarios(2388)
-cerrarExp(1443) · cerrarGear(2545) · cerrarHistorial(1743) · cerrarJuegos(1457)
-cerrarOverlaysInv(2523) · cerrarPropuestas(2090) · cerrarPuntos(1670) · cerrarRetos(1470)
-cerrarSub(1425) · conTiempo(591) · crearFilaProp(1974) · detenerScan(1232)
-detenerScanInv(2782) · entrar(1141) · etiqueta(1288) · etiquetaAnatomia(1515)
-etiquetaProp(2005) · formatearFechaMov(1679) · guardarAnatomiaUsuario(1521)
-hashActual(1403) · hashTexto(2252) · iconoMenu(620) · iniciar(1164)
-iniciarPropuestas(1954) · iniciarScan(1336) · invModoScan(2560) · invMsg(1498)
-invRefrescar(1503) · invVer(2483) · irPaso3(1022) · lado(1518) · leerGuardado(615)
-mostrarGear(2533) · mostrarIdentidad(950) · mostrarMenu(666) · msg(586) · msgQR(1238)
-nombreParejaMenu(814) · normalizaNombre(2858) · overlayInvAbierto(2520) · overlaysInv(2517)
-parsearFB(598) · pedirPin(2262) · pintarInvUsuarios(1546) · pintarPropuestas(2008)
-pintarTelegram(2621) · ponerZoom(1255) · probar(1296) · propuestasAbiertas(1970)
-propuestasMiasPendientes(1902) · propuestasParaMi(1896) · propuestasResultadosNuevos(1908)
-propuestasResultadosVisibles(1916) · ptsRaw(2400) · quitarZoom(1245) · recargar(968)
-rechazarPropuesta(2168) · remateHero(647) · renderPacks(800) · renderPacksDeVerdad(826)
-renumerarRadios(1094) · resolverTodasPropuestas(2214) · salirSinHaberEntrado(2571)
-tarjetaPack(764) · textoDestinoProp(1889) · textoValorProp(1778) · tgApi(2638)
-tgEstado(2616) · tgGuardado(2602) · tgTarjeta(2609) · titulo(2022) · todos(2313)
-usuariosEfectivos(990) · valorEfectivoProp(1763) · valorPropValido(1770) · verHist(1594)
-verMenu(1383) · verPaso(609) · volverSiInvitadoSinPartida(1201)
+abrirCambiarUsu(2556) · abrirCom(1485) · abrirEdUsuarios(2307) · abrirExp(1435)
+abrirHistorial(1691) · abrirJuegos(1452) · abrirPanelUsuarios(2732) · abrirPropuestas(2084)
+abrirPuntos(1654) · abrirRetos(1463) · abrirSegunHash(1410) · abrirSub(1418)
+aceptarPropuesta(2119) · actualizarAvisoPropuestas(1931) · actualizarPuntoCarrito(936)
+adminId(1117) · agregarFila(1045) · aplicar(1306) · armarFilas(1040)
+cancelarPropuesta(2194) · cerrar(2276) · cerrarCom(1493) · cerrarEdUsuarios(2391)
+cerrarExp(1446) · cerrarGear(2548) · cerrarHistorial(1746) · cerrarJuegos(1460)
+cerrarOverlaysInv(2526) · cerrarPropuestas(2093) · cerrarPuntos(1673) · cerrarRetos(1473)
+cerrarSub(1428) · conTiempo(591) · crearFilaProp(1977) · detenerScan(1235)
+detenerScanInv(2785) · entrar(1144) · etiqueta(1291) · etiquetaAnatomia(1518)
+etiquetaProp(2008) · formatearFechaMov(1682) · guardarAnatomiaUsuario(1524)
+hashActual(1406) · hashTexto(2255) · iconoMenu(620) · iniciar(1167)
+iniciarPropuestas(1957) · iniciarScan(1339) · invModoScan(2563) · invMsg(1501)
+invRefrescar(1506) · invVer(2486) · irPaso3(1025) · lado(1521) · leerGuardado(615)
+mostrarGear(2536) · mostrarIdentidad(953) · mostrarMenu(666) · msg(586) · msgQR(1241)
+nombreParejaMenu(817) · normalizaNombre(2861) · overlayInvAbierto(2523) · overlaysInv(2520)
+parsearFB(598) · pedirPin(2265) · pintarInvUsuarios(1549) · pintarPropuestas(2011)
+pintarTelegram(2624) · ponerZoom(1258) · probar(1299) · propuestasAbiertas(1973)
+propuestasMiasPendientes(1905) · propuestasParaMi(1899) · propuestasResultadosNuevos(1911)
+propuestasResultadosVisibles(1919) · ptsRaw(2403) · quitarZoom(1248) · recargar(971)
+rechazarPropuesta(2171) · remateHero(647) · renderPacks(803) · renderPacksDeVerdad(829)
+renumerarRadios(1097) · resolverTodasPropuestas(2217) · salirSinHaberEntrado(2574)
+tarjetaPack(767) · textoDestinoProp(1892) · textoValorProp(1781) · tgApi(2641)
+tgEstado(2619) · tgGuardado(2605) · tgTarjeta(2612) · titulo(2025) · todos(2316)
+usuariosEfectivos(993) · valorEfectivoProp(1766) · valorPropValido(1773) · verHist(1597)
+verMenu(1386) · verPaso(609) · volverSiInvitadoSinPartida(1204)
 ```
 
 ### `Lenceria\index.html`
