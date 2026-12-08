@@ -1089,27 +1089,43 @@ function actualizarBotonReto(){
 }
 
 // ¿El mensaje es una orden del juego? Si sí, la ejecuta y devuelve true.
+// Las órdenes se reconocen aunque vengan con más palabras o con punto al final
+// ("quiero ver mis tiros", "Ver mis tiros."), porque si no, el mensaje se iba a
+// la IA y el tablero nunca salía.
 async function ordenDelJuego(texto){
-  if(!juegoListo) return false;
   const t = String(texto || "").trim();
   const bajo = t.toLowerCase();
+  const limpio = bajo.replace(/[.!¡¿?]+$/g, "").trim();
 
-  if(/^(mi tablero|ver mi tablero|tablero|como va|cómo va)$/.test(bajo)){
+  const pideTablero = /\bmi tablero\b/.test(limpio) || /^tablero$/.test(limpio) || /\bcomo va\b/.test(limpio);
+  const pideTiros = /mis tiros|mis disparos|lo que he disparado/.test(limpio);
+  const pideAcomodo = /\bacomodar\b/.test(limpio)
+    || /\bcolocar barcos\b/.test(limpio) || /\bponer barcos\b/.test(limpio);
+
+  if(pideTablero || pideTiros || pideAcomodo){
     hist.push({ rol:"yo", texto:t });
-    const j = miJugador();
-    pushMensaje({ rol:"chispa", mono:true,
-      texto:"Tu tablero:\n" + dibujarTablero(j ? j.barcos : [], j ? j.recibidos : {}, "mio") });
-    return true;
-  }
-  if(/^(mis tiros|ver mis tiros|lo que he disparado)$/.test(bajo)){
-    hist.push({ rol:"yo", texto:t });
-    const s = suJugador();
-    pushMensaje({ rol:"chispa", mono:true,
-      texto:"Tus tiros:\n" + dibujarTablero(s ? s.barcos : [], s ? s.recibidos : {}, "tiros") });
-    return true;
-  }
-  if(/^(acomodar|acomodar barcos|poner barcos|colocar barcos)$/.test(bajo)){
-    hist.push({ rol:"yo", texto:t });
+    if(!juegoListo){
+      pushMensaje({ rol:"chispa", texto:"Dame un segundo: todavía estoy cargando la partida." });
+      return true;
+    }
+    if(pideTiros){
+      const s = suJugador() || {};
+      const rec = s.recibidos || {};
+      const vacio = !Object.keys(rec).length;
+      pushMensaje({ rol:"chispa", mono:true,
+        texto:"Tus tiros" + (vacio ? " (todavía no has disparado)" : "") + ":\n"
+          + dibujarTablero(s.barcos || [], rec, "tiros") });
+      return true;
+    }
+    if(pideTablero){
+      const j = miJugador() || {};
+      const rec = j.recibidos || {};
+      const vacio = !Object.keys(rec).length;
+      pushMensaje({ rol:"chispa", mono:true,
+        texto:"Tu tablero" + (vacio ? " (todavía no te han disparado)" : "") + ":\n"
+          + dibujarTablero(j.barcos || [], rec, "mio") });
+      return true;
+    }
     guardarHist();
     pintar();
     abrirAcomodo();
