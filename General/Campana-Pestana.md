@@ -124,8 +124,9 @@ El juego de `Acompañante/` avisa **solo cuando te hunden un barco**: Telegram y
 campana con bip y cartelito. Las casillas que te dan **no** avisan (se ven en el
 tablero o en el resumen al abrir). El documento es `invitosBatalla/{idDeQuienHunde}`
 y `pestana.js` tiene el tipo `batalla` (`unoSolo: false`, como los retos). Se
-vigila en `index.html` y en `Acompañante/` (ahí con `esEsta: true`, porque el
-resumen ya lo cuenta). Detalle del juego en `General/Batalla-Naval.md`.
+vigila en `index.html` y en `Acompañante/` **sin `esEsta`**: en la prueba de
+dic-2026 se marcaba como visto al abrir y solo quedaba el bip, sin cartelito.
+Detalle del juego en `General/Batalla-Naval.md`.
 
 ### La campana se apaga SOLO si la pantalla se mostró de verdad (corregido oct-2026)
 

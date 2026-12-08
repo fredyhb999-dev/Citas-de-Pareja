@@ -238,7 +238,7 @@
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-app.js";
-import { getFirestore, collection, addDoc, getDoc, doc, setDoc, serverTimestamp, runTransaction } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore.js";
+import { getFirestore, collection, addDoc, getDoc, doc, setDoc, serverTimestamp, runTransaction, onSnapshot } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore.js";
 import firebaseConfigBase from "../firebase-config.js";
 import { resolverFirebase, cargarUsuarios, baseUrl } from "../config.js";
 import { confirmar, aviso } from "../confirmar.js";
@@ -949,6 +949,7 @@ function jugadorNuevo(u){
     barcos: barcosVacios(),
     tirosHoy: 0,
     barcoPendiente: 0,
+    barcosPendientes: [],
     recibidos: {},
     novedades: [],
     derechos: [],
@@ -972,6 +973,15 @@ function suJugador(){
 function misDerechos(){
   const j = miJugador();
   return (j && j.derechos) || [];
+}
+// Barcos nuevos que hay que acomodar. Va como LISTA porque pueden hundirle dos
+// el mismo día antes de que acomode el primero; antes un solo número perdía el
+// segundo. Los datos viejos traen `barcoPendiente`.
+function pendientesDe(j){
+  if(!j) return [];
+  if(Array.isArray(j.barcosPendientes)) return j.barcosPendientes.slice();
+  if(j.barcoPendiente) return [j.barcoPendiente];
+  return [];
 }
 // Siempre se usa el más antiguo: también es el que se manda obligado cuando
 // hay 3 guardados y se hunde otro barco.
@@ -1020,13 +1030,17 @@ async function asegurarDia(){
     for(const id in js){
       const j = js[id];
       j.tirosHoy = 0;
-      if(j.barcoPendiente){
-        const nuevo = barcoAlAzar(j.barcos || [], j.barcoPendiente);
-        if(nuevo){
-          j.barcos = (j.barcos || []).concat([nuevo]);
-          j.novedades = (j.novedades || []).concat([{ tipo:"auto", tamano:nuevo.tamano, en:Date.now() }]);
-          j.barcoPendiente = 0;
+      const listaPend = pendientesDe(j);
+      if(listaPend.length){
+        for(const tam of listaPend){
+          const nuevo = barcoAlAzar(j.barcos || [], tam);
+          if(nuevo){
+            j.barcos = (j.barcos || []).concat([nuevo]);
+            j.novedades = (j.novedades || []).concat([{ tipo:"auto", tamano:tam, en:Date.now() }]);
+          }
         }
+        j.barcosPendientes = [];
+        j.barcoPendiente = 0;
       }
       // Si nunca acomodó nada, se le acomodan todos: el juego no puede quedarse
       // trabado por un tablero vacío.
@@ -1058,7 +1072,7 @@ async function tirarEn(celda){
     if(!mio || !otro){ salida = { error:"partida" }; return; }
     if(!(otro.barcos || []).some(estaAcomodado)){ salida = { error:"espera" }; return; }
     if(est.dia !== diaDeHoy()){ salida = { error:"dia" }; return; }
-    if(mio.barcoPendiente){ salida = { error:"acomodar" }; return; }
+    if(pendientesDe(mio).length){ salida = { error:"acomodar" }; return; }
     if(!(mio.barcos || []).some(estaAcomodado)){ salida = { error:"acomodar" }; return; }
     if(mio.retoEnEspera){ salida = { error:"reto" }; return; }
     if((mio.tirosHoy || 0) >= MAX_TIROS){ salida = { error:"tiros" }; return; }
@@ -1075,7 +1089,9 @@ async function tirarEn(celda){
       if(barco){
         tamano = barco.tamano;
         otro.barcos = (otro.barcos || []).filter(b => b !== barco);
-        otro.barcoPendiente = barco.tamano;
+        otro.barcosPendientes = pendientesDe(otro);
+        otro.barcosPendientes.push(barco.tamano);
+        otro.barcoPendiente = 0;
       }
       mio.derechos = mio.derechos || [];
       if(mio.derechos.length < MAX_DERECHOS){
@@ -1164,8 +1180,10 @@ function pintarEstadoJuego(){
   const j = miJugador();
   const quedan = Math.max(0, MAX_TIROS - (j.tirosHoy || 0));
   const partes = ["🎯 Te quedan " + quedan + " de " + MAX_TIROS + " tiros hoy"];
-  const p = barcoPorAcomodar();
-  if(p) partes.push("🚢 Acomoda el barco de " + p.tamano);
+  const listaP = pendientesDe(j);
+  if(listaP.length){
+    partes.push("🚢 Acomoda " + (listaP.length === 1 ? "el barco de " + listaP[0] : listaP.length + " barcos"));
+  }
   const ds = misDerechos().length;
   if(ds) partes.push("🎲 " + ds + (ds === 1 ? " reto guardado" : " retos guardados"));
   const o = suJugador();
@@ -1181,7 +1199,7 @@ function estadoParaIA(){
   if(!juegoListo || !miJugador()) return "";
   const j = miJugador();
   const quedan = Math.max(0, MAX_TIROS - (j.tirosHoy || 0));
-  const p = barcoPorAcomodar();
+  const listaP = pendientesDe(j);
   let s = "\n\n=== BATALLA NAVAL ===\n"
     + "Hay un tablero entre ustedes dos, pero TÚ no lo llevas ni lo ves. "
     + "NUNCA digas que un tiro dio agua, tocado o hundido, y NUNCA inventes un tablero. "
@@ -1190,7 +1208,7 @@ function estadoParaIA(){
     + "La única excepción son las «Novedades de la batalla» que yo te paso: esas sí las puedes contar, sin inventar otras. "
     + "Lo único que sabes del estado es esto:"
     + " hoy te quedan " + quedan + " de " + MAX_TIROS + " tiros.";
-  if(p) s += " Tienes un barco de " + p.tamano + " por acomodar.";
+  if(listaP.length) s += " Tienes " + (listaP.length === 1 ? "un barco de " + listaP[0] : listaP.length + " barcos") + " por acomodar.";
   const ds = misDerechos().length;
   if(ds) s += " Tienes " + ds + (ds === 1 ? " reto guardado" : " retos guardados") + ".";
   if(j.retoEnEspera) s += " Antes de volver a disparar tienes que mandar el más antiguo.";
@@ -1236,8 +1254,10 @@ async function ordenDelJuego(texto){
       const j = miJugador() || {};
       const quedan = Math.max(0, MAX_TIROS - (j.tirosHoy || 0));
       let extra = "";
-      const p = barcoPorAcomodar();
-      if(p) extra += " Antes, acomoda el barco de " + p.tamano + ".";
+      const listaP = pendientesDe(j);
+      if(listaP.length){
+        extra += " Antes, acomoda " + (listaP.length === 1 ? "el barco de " + listaP[0] : listaP.length + " barcos") + ".";
+      }
       const ds = misDerechos().length;
       if(ds) extra += " Tienes " + ds + (ds === 1 ? " reto guardado" : " retos guardados") + ".";
       const rival = suJugador();
@@ -1389,7 +1409,8 @@ let bHoriz = true, bInicio = -1, bTam = 0, bNuevo = false;
 function barcoPorAcomodar(){
   const j = miJugador();
   if(!j) return null;
-  if(j.barcoPendiente) return { tamano:j.barcoPendiente, nuevo:true };
+  const lista = pendientesDe(j);
+  if(lista.length) return { tamano:lista[0], nuevo:true };
   const vacio = (j.barcos || []).find(b => !estaAcomodado(b));
   if(vacio) return { tamano:vacio.tamano, nuevo:false };
   return null;
@@ -1473,8 +1494,9 @@ function abrirAcomodo(){
   // Paso propio del historial: el atrás cierra la ventana y deja el chat donde
   // está (mismo patrón que la caja de ajustes).
   try{ history.pushState({ batalla:1 }, ""); }catch(e){}
-  document.getElementById("bTexto").textContent = "Barco de " + bTam
-    + (bNuevo ? " (el nuevo). " : ". ") + "Elige dónde empieza.";
+  document.getElementById("bTexto").textContent = bNuevo
+    ? "Te hundieron un barco de " + bTam + ". Acomoda el nuevo: elige dónde empieza (no puede encimarse con otro)."
+    : "Barco de " + bTam + ". Elige dónde empieza.";
   dibujarGrid();
 }
 
@@ -1503,9 +1525,12 @@ async function colocarBarco(){
       if(!jj) throw new Error("sinJugador");
       if(seEncima(jj.barcos || [], celdas)) throw new Error("encima");
       if(bNuevo){
-        if(jj.barcoPendiente !== bTam) throw new Error("cambio");
-        jj.barcos = (jj.barcos || []).concat([{ tamano:bTam, celdas, hundido:false }]);
+        const lista = pendientesDe(jj);
+        if(lista[0] !== bTam) throw new Error("cambio");
+        lista.shift();
+        jj.barcosPendientes = lista;
         jj.barcoPendiente = 0;
+        jj.barcos = (jj.barcos || []).concat([{ tamano:bTam, celdas, hundido:false }]);
       }else{
         const b = (jj.barcos || []).find(x => !estaAcomodado(x));
         if(!b || b.tamano !== bTam) throw new Error("cambio");
@@ -1581,6 +1606,42 @@ async function contarNovedades(){
   await limpiarNovedades(corte);
 }
 
+// Avisos en vivo. Se llama al abrir y en cada cambio de la partida: muestra las
+// novedades con la voz de la IA y, cuando te hundieron un barco, un mensaje
+// claro con el botón de acomodar. Antes solo salía «acomoda tus barcos» al
+// intentar disparar, sin decir por qué (lo reportó Fredy, dic-2026).
+let avisosEnCurso = false;
+async function procesarAvisos(){
+  if(!juegoListo || avisosEnCurso) return;
+  const j = miJugador();
+  if(!j) return;
+  const nov = (j.novedades || []).slice();
+  const lista = pendientesDe(j);
+  if(!nov.length && !lista.length) return;
+  avisosEnCurso = true;
+  try{
+    if(nov.length) await contarNovedades();
+    if(lista.length){
+      // La firma del aviso es la hora del hundimiento: así no se repite en cada
+      // cambio de la base, pero sí vuelve a salir en el siguiente.
+      const en = Math.max(0, ...nov.filter(n => n.tipo === "hundido").map(n => n.en || 0));
+      const ya = hist.some(m => m && m.accion === "acomodar" && m.avisoEn !== undefined && m.avisoEn === en);
+      if(!ya){
+        pushMensaje({
+          rol:"chispa",
+          texto: lista.length > 1
+            ? "💥 Te hundieron " + lista.length + " barcos. Acomoda los nuevos antes de volver a disparar."
+            : "💥 Te hundieron tu barco de " + lista[0] + ". Acomoda el nuevo antes de volver a disparar.",
+          accion:"acomodar",
+          avisoEn: en
+        });
+      }
+    }
+  }finally{
+    avisosEnCurso = false;
+  }
+}
+
 async function iniciarJuego(){
   try{
     if(!llave) return;
@@ -1590,14 +1651,28 @@ async function iniciarJuego(){
     juegoListo = true;
     actualizarBotonReto();
 
-    try{ vigilarInvitaciones(baseDeDatos(), { tipo:"batalla", esEsta:true }); }catch(e){}
+    // Sin `esEsta`: en Acompañante también debe salir el cartelito. Antes se
+    // marcaba como visto al abrir y solo quedaba el bip (pasó en la prueba de
+    // dic-2026: un barco hundido avisó con un bip y nada más).
+    try{ vigilarInvitaciones(baseDeDatos(), { tipo:"batalla" }); }catch(e){}
 
-    await contarNovedades();
+    // En vivo: cada cambio de la partida actualiza el estado, el contador y los
+    // avisos. Si el otro dispara o te hunde, no hay que recargar la página.
+    onSnapshot(refEstado(), (snap)=>{
+      if(!snap.exists()) return;
+      estadoJuego = snap.data();
+      actualizarBotonReto();
+      procesarAvisos();
+    }, ()=>{});
 
-    if(barcoPorAcomodar() && !hist.some(m => m && m.accion === "acomodar")){
+    // El primer "acomoda tus barcos" solo si es el tablero inicial. Un barco
+    // nuevo por hundimiento tiene su propio mensaje, con el motivo.
+    const j0 = miJugador();
+    if(j0 && !pendientesDe(j0).length && barcoPorAcomodar()
+       && !hist.some(m => m && m.accion === "acomodar")){
       pushMensaje({ rol:"chispa", texto:"Antes de disparar, acomoda tus barcos.", accion:"acomodar" });
     }
-    if(miJugador() && miJugador().retoEnEspera){
+    if(j0 && j0.retoEnEspera){
       pushMensaje({ rol:"chispa", texto:"Tienes 3 retos guardados: manda el más antiguo antes de volver a disparar." });
     }
     // Si se perdió la ficha (se vació el chat), el reto del quinto intento se

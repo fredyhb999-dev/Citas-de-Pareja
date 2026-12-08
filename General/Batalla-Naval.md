@@ -24,6 +24,7 @@ sabe.
   barcos, la app espera. Sería regalar los tiros del día y anotar «agua» falsa.
 - Al hundir un barco, **el que lo hundió gana el derecho a un Reto picarón**. Al
   que se lo hundieron **se le da un barco nuevo del mismo tamaño** para acomodar.
+  Si le hunden varios el mismo día, **se le acumulan** y los acomoda uno por uno.
 - **Los derechos no caducan y son máximo 3.** Si hunde otro barco teniendo 3, el
   nuevo **se queda en cola** y **se obliga a mandar el más antiguo en ese
   momento**: no se puede volver a disparar hasta mandarlo.
@@ -73,9 +74,9 @@ llamada, para que pueda contestar «¿cuántos tiros me quedan?» sin inventar.
 | `retos` | El reto se guarda igual que los de la IA: `ia: true`, `asignadoPor` = quien lo mandó, 48 horas. |
 
 **El documento `batallaEstado/actual` guarda, por cada perfil:** `barcos` (casillas
-y si está hundido), `tirosHoy`, `barcoPendiente` (el tamaño del que falta
-acomodar), `recibidos` (casilla → «agua» o «tocado»), `novedades` (lo que la IA
-cuenta al abrir) y `derechos` (`{n, intentos, reto}`).
+y si está hundido), `tirosHoy`, `barcosPendientes` (los tamaños de los que faltan
+acomodar; puede haber más de uno), `recibidos` (casilla → «agua» o «tocado»),
+`novedades` (lo que la IA cuenta al abrir) y `derechos` (`{n, intentos, reto}`).
 
 ## El día
 
@@ -89,8 +90,9 @@ cuenta al abrir) y `derechos` (`{n, intentos, reto}`).
 | Cuándo | Qué llega |
 |---|---|
 | Te dan una casilla | **Nada al momento**. Se ve en «Mi tablero» o en el resumen al abrir. |
-| Te hunden un barco | **Telegram** y la **campana** con el bip y el cartelito, como los retos. |
-| Abres Acompañante | La IA cuenta lo que pasó (te dieron en C4, te hundieron el de 3, te acomodaron solo). Una sola llamada, y solo si hay novedades. |
+| Te hunden un barco | **Telegram** (lo manda el teléfono que dispara, así que ese teléfono necesita tener Telegram configurado), la **campana** con el bip y el **cartelito**. |
+| Te hunden un barco con Acompañante abierto | El cartelito sale ahí mismo y, en el chat, aparece **«💥 Te hundieron tu barco de N…»** con el botón de acomodar. La app escucha la partida en vivo: no hay que recargar. |
+| Abres Acompañante | La IA cuenta lo que pasó (te dieron en C4, te hundieron el de 3, te acomodaron solo). Una sola llamada por tanda de novedades. |
 
 Los tiros fallidos en tu contra **no** entran en el resumen.
 
@@ -120,8 +122,8 @@ Los tiros fallidos en tu contra **no** entran en el resumen.
 
 1. En un teléfono: entra a Acompañante, acomoda los barcos, dispara y mira que el
    resultado salga y que baje el contador de tiros.
-2. En el otro: dispara hasta hundir un barco. En el primero debe salir el barco
-   por acomodar, el derecho y, al abrir, el resumen de lo que pasó.
+2. En el otro: dispara hasta hundir un barco. En el primero debe salir el
+   cartelito, el mensaje de qué barco le hundieron y el botón para acomodarlo.
 
 Los 5 intentos, el tope de 3 y el autoacomodo del día siguiente se prueban en la
 misma sesión, no en sesiones aparte.
